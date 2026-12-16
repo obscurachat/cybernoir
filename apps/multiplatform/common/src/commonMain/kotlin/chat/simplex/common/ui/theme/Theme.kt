@@ -749,7 +749,7 @@ val BlackColorPalette = darkColors(
   //  onError: Color = Color.Black,
 )
 val BlackColorPaletteApp = AppColors(
-  title = Color(0xff0077e0),
+  title = Color(0xFFC9D3DE),  // Cyber Noir mono title (was SimpleX blue)
   primaryVariant2 = Color(0xff243747),
   sentMessage = Color(0xFF18262E),
   sentQuote = Color(0xFF1D3847),
