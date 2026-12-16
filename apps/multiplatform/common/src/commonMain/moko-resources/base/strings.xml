@@ -1090,7 +1090,7 @@
   <string name="chat_with_the_founder">Send questions and ideas</string>
   <string name="send_us_an_email">Send us email</string>
   <string name="follow_simplex_network_news">Follow SimpleX Network News</string>
-  <string name="chat_lock">SimpleX Lock</string>
+  <string name="chat_lock">App lock</string>
   <string name="chat_console">Chat console</string>
   <string name="message_servers">Message servers</string>
   <string name="smp_servers_preset_address">Preset server address</string>
@@ -1538,7 +1538,7 @@
 
   <!-- Privacy settings -->
   <string name="privacy_and_security">Privacy &amp; security</string>
-  <string name="your_privacy">Your privacy</string>
+  <string name="your_privacy">Privacy &amp; security</string>
   <string name="protect_app_screen">Protect app screen</string>
   <string name="encrypt_local_files">Encrypt local files</string>
   <string name="auto_accept_images">Auto-accept images</string>
