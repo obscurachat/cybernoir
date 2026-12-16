@@ -24,7 +24,7 @@
   <string name="connect_plan_you_are_admin">You are an admin</string>
   <string name="connect_plan_you_are_owner">You are an owner</string>
   <string name="error_parsing_uri_title">Invalid link</string>
-  <string name="error_parsing_uri_desc">Please check that SimpleX link is correct.</string>
+  <string name="error_parsing_uri_desc">Please check that connection link is correct.</string>
   <string name="app_link_not_supported">Update the app to open this link.</string>
 
   <!-- MainActivity.kt -->
@@ -108,7 +108,7 @@
   <string name="description_via_one_time_link">via one-time link</string>
   <string name="description_via_one_time_link_incognito">incognito via one-time link</string>
 
-  <!-- FormattedText, SimpleX links - ChatModel.kt -->
+  <!-- FormattedText, connection links - ChatModel.kt -->
   <string name="simplex_link_contact">SimpleX contact address</string>
   <string name="simplex_link_invitation">SimpleX one-time invitation</string>
   <string name="simplex_link_group">SimpleX group link</string>
@@ -125,11 +125,11 @@
   <string name="address_signing_notice_title">Chain address</string>
   <string name="address_signing_notice_desc">Signed in groups and channels to protect message integrity.</string>
   <string name="sign_and_send">Sign &amp; send</string>
-  <string name="simplex_link_mode">SimpleX links</string>
+  <string name="simplex_link_mode">Connection links</string>
   <string name="simplex_link_mode_description">Description</string>
   <string name="simplex_link_mode_full">Full link</string>
   <string name="simplex_link_mode_browser">Via browser</string>
-  <string name="simplex_link_mode_browser_warning">Opening the link in the browser may reduce connection privacy and security. Untrusted SimpleX links will be red.</string>
+  <string name="simplex_link_mode_browser_warning">Opening the link in the browser may reduce connection privacy and security. Untrusted connection links will be red.</string>
 
   <!-- Reports - ChatModel.kt -->
   <string name="report_reason_spam">Spam</string>
@@ -211,16 +211,16 @@
   <string name="please_check_correct_link_and_maybe_ask_for_a_new_one">Please check that you used the correct link or ask your contact to send you another one.</string>
   <string name="unsupported_connection_link">Unsupported connection link</string>
   <string name="link_requires_newer_app_version_please_upgrade">This link requires a newer app version. Please upgrade the app or ask your contact to send a compatible link.</string>
-  <string name="simplex_name_error">SimpleX name error</string>
-  <string name="simplex_name_no_servers_desc">None of your servers are set to resolve SimpleX names. Configure servers, or use a connection link.</string>
+  <string name="simplex_name_error">Username error</string>
+  <string name="simplex_name_no_servers_desc">None of your servers are set to resolve usernames. Configure servers, or use a connection link.</string>
   <string name="simplex_name_server_no_resolver_desc">Server %1$s does not support name resolution. Configure servers, or use a connection link.</string>
   <string name="simplex_name_not_found">Name not registered</string>
-  <string name="simplex_name_not_found_desc">This SimpleX name is not registered. Please check the name.</string>
-  <string name="simplex_name_not_registered_desc">This SimpleX name is not registered. See if it is available at simplex.domains.</string>
+  <string name="simplex_name_not_found_desc">This username is not registered. Please check the name.</string>
+  <string name="simplex_name_not_registered_desc">This username is not registered. See if it is available at simplex.domains.</string>
   <string name="open_simplex_domains">Open simplex.domains</string>
   <string name="simplex_name_resolver_error_desc">Resolver error: %1$s</string>
   <string name="simplex_name_no_valid_link">No valid link</string>
-  <string name="simplex_name_no_valid_link_desc">The SimpleX name %1$s is registered, but it has no valid link.</string>
+  <string name="simplex_name_no_valid_link_desc">The username %1$s is registered, but it has no valid link.</string>
   <string name="simplex_name_expired">Name expired</string>
   <string name="simplex_name_expired_desc">%1$s expired on %2$s. It can be renewed until %3$s.</string>
   <string name="simplex_name_expired_no_date_desc">%1$s expired on %2$s.</string>
@@ -240,7 +240,7 @@
   <string name="simplex_name_renew">Renew</string>
   <string name="simplex_name_connect_simplex_team">Connect to SimpleX team</string>
   <string name="simplex_name_unconfirmed">Unconfirmed name</string>
-  <string name="simplex_name_unconfirmed_desc">The SimpleX name %1$s is registered, but not added to profile. If you registered it, please add it to your address or channel profile.</string>
+  <string name="simplex_name_unconfirmed_desc">The username %1$s is registered, but not added to profile. If you registered it, please add it to your address or channel profile.</string>
   <string name="channel_temporarily_unavailable">Channel temporarily unavailable</string>
   <string name="channel_no_active_relays_try_later">Channel has no active relays. Please try to join later.</string>
   <string name="app_update_required">App update required</string>
@@ -425,9 +425,9 @@
   <string name="reply_verb">Reply</string>
   <string name="share_verb">Share</string>
   <string name="copy_verb">Copy</string>
-  <string name="save_simplex_name_question">Save SimpleX name?</string>
-  <string name="get_simplex_name_beta">Get SimpleX name</string>
-  <string name="channel_simplex_name">Channel SimpleX name</string>
+  <string name="save_simplex_name_question">Save username?</string>
+  <string name="get_simplex_name_beta">Get username</string>
+  <string name="channel_simplex_name">Channel username</string>
   <string name="names_registered_at">Names can be registered at</string>
   <string name="remove_name">Remove name</string>
   <string name="save_verb">Save</string>
@@ -544,7 +544,7 @@
   <string name="open_to_accept">Open to accept</string>
   <string name="contact_should_accept">contact should accept…</string>
   <string name="connect_with_contact_name_question">Connect with %1$s?</string>
-  <string name="search_or_paste_simplex_link">Search or paste SimpleX link</string>
+  <string name="search_or_paste_simplex_link">Search or paste connection link</string>
 
   <!-- ChatView.kt -->
   <string name="no_selected_chat">No selected chat</string>
@@ -645,7 +645,7 @@
   <string name="compose_send_direct_message_to_connect">Send direct message to connect</string>
   <string name="compose_forward_messages_n">Forwarding %1$s messages</string>
   <string name="compose_save_messages_n">Saving %1$s messages</string>
-  <string name="simplex_links_not_allowed">SimpleX links not allowed</string>
+  <string name="simplex_links_not_allowed">Connection links not allowed</string>
   <string name="files_and_media_not_allowed">Files and media not allowed</string>
   <string name="voice_messages_not_allowed">Voice messages not allowed</string>
   <string name="compose_message_placeholder">Message</string>
@@ -985,7 +985,7 @@
   <string name="you_will_be_connected_when_your_contacts_device_is_online">You will be connected when your contact\'s device is online, please wait or check later!</string>
   <string name="share_invitation_link">Share 1-time link</string>
   <string name="learn_more">Learn more</string>
-  <string name="learn_more_about_address">About SimpleX address</string>
+  <string name="learn_more_about_address">About contact address</string>
 
   <string name="connect__a_new_random_profile_will_be_shared">A new random profile will be shared.</string>
   <string name="connect__your_profile_will_be_shared">Your profile %1$s will be shared.</string>
@@ -996,13 +996,13 @@
 
   <!-- User Address Learn More - UserAddressLearnMore.kt -->
   <string name="share_address_publicly">Share address publicly</string>
-  <string name="share_simplex_address_on_social_media">Share SimpleX address on social media.</string>
+  <string name="share_simplex_address_on_social_media">Share contact address on social media.</string>
   <string name="you_wont_lose_your_contacts_if_delete_address">You won\'t lose your contacts if you later delete your address.</string>
   <string name="share_1_time_link_with_a_friend">Share 1-time link with a friend</string>
   <string name="one_time_link_can_be_used_with_one_contact_only"><![CDATA[1-time link can be used <i>with one contact only</i> - share in person or via any messenger.]]></string>
   <string name="you_can_set_connection_name_to_remember">You can set connection name, to remember who the link was shared with.</string>
   <string name="connection_security">Connection security</string>
-  <string name="simplex_address_and_1_time_links_are_safe_to_share">SimpleX address and 1-time links are safe to share via any messenger.</string>
+  <string name="simplex_address_and_1_time_links_are_safe_to_share">Contact address and 1-time links are safe to share via any messenger.</string>
   <string name="to_protect_against_your_link_replaced_compare_codes">To protect against your link being replaced, you can compare contact security codes.</string>
   <string name="read_more_in_user_guide_with_link"><![CDATA[Read more in <font color="#0088ff">User Guide</font>.]]></string>
   <string name="address_or_1_time_link">Address or 1-time link?</string>
@@ -1021,16 +1021,16 @@
   <string name="paste_link">Paste link</string>
   <string name="one_time_link">One-time invitation link</string>
   <string name="one_time_link_short">1-time link</string>
-  <string name="simplex_address">SimpleX address</string>
+  <string name="simplex_address">Contact address</string>
   <string name="verify_simplex_name_action">Verify name</string>
-  <string name="verify_simplex_names">Verify SimpleX names</string>
-  <string name="simplex_name_not_verified">SimpleX name not verified</string>
-  <string name="your_simplex_name">Your SimpleX name</string>
-  <string name="set_simplex_name">Set SimpleX name</string>
+  <string name="verify_simplex_names">Verify usernames</string>
+  <string name="simplex_name_not_verified">Username not verified</string>
+  <string name="your_simplex_name">Your username</string>
+  <string name="set_simplex_name">Set username</string>
   <string name="error_saving_simplex_name">Error saving name</string>
-  <string name="simplex_name_owner_no_channel_link">The SimpleX name %1$s is registered without channel link. Add channel link to the name via the registration page.</string>
-  <string name="simplex_name_owner_no_address">The SimpleX name %1$s is registered without SimpleX address. Add your SimpleX address to the name via the registration page.</string>
-  <string name="set_user_simplex_name_footer">Let people connect to you via name registered with your SimpleX address.</string>
+  <string name="simplex_name_owner_no_channel_link">The username %1$s is registered without channel link. Add channel link to the name via the registration page.</string>
+  <string name="simplex_name_owner_no_address">The username %1$s is registered without contact address. Add your contact address to the name via the registration page.</string>
+  <string name="set_user_simplex_name_footer">Let people connect to you via name registered with your contact address.</string>
   <string name="set_channel_simplex_name_footer">Let people join via name registered with this channel link.</string>
   <string name="or_show_this_qr_code">Or show this code</string>
   <string name="full_link_button_text">Full link</string>
@@ -1047,12 +1047,12 @@
   <string name="retry_verb">Retry</string>
   <string name="share_this_1_time_link">Share this 1-time invite link</string>
   <string name="paste_the_link_you_received">Paste the link you received</string>
-  <string name="the_text_you_pasted_is_not_a_link">The text you pasted is not a SimpleX link.</string>
+  <string name="the_text_you_pasted_is_not_a_link">The text you pasted is not a connection link.</string>
   <string name="tap_to_paste_link">Tap to paste link</string>
   <string name="loading_profile">Loading profile…</string>
 
   <string name="invalid_qr_code">Invalid QR code</string>
-  <string name="code_you_scanned_is_not_simplex_link_qr_code">The code you scanned is not a SimpleX link QR code.</string>
+  <string name="code_you_scanned_is_not_simplex_link_qr_code">The code you scanned is not a connection link QR code.</string>
 
   <string name="deleted_chats">Archived contacts</string>
   <string name="no_filtered_contacts">No filtered contacts</string>
@@ -1079,7 +1079,7 @@
 
   <!-- settings - SettingsView.kt -->
   <string name="your_settings">Your settings</string>
-  <string name="your_simplex_contact_address">Your SimpleX address</string>
+  <string name="your_simplex_contact_address">Your contact address</string>
   <string name="your_chat_profiles">Your chat profiles</string>
   <string name="create_chat_profile">Create chat profile</string>
   <string name="database_passphrase_and_export">Database passphrase &amp; export</string>
@@ -1246,7 +1246,7 @@
   <string name="all_your_contacts_will_remain_connected_update_sent">All your contacts will remain connected. Profile update will be sent to your contacts.</string>
   <string name="share_link">Share link</string>
   <string name="add_address_to_your_profile">Add address to your profile, so that your SimpleX contacts can share it with other people. Profile update will be sent to your SimpleX contacts.</string>
-  <string name="create_simplex_address">Create SimpleX address</string>
+  <string name="create_simplex_address">Create contact address</string>
   <string name="share_with_contacts">Share with SimpleX contacts</string>
   <string name="share_address_with_contacts_question">Share address with SimpleX contacts?</string>
   <string name="profile_update_will_be_sent_to_contacts">Profile update will be sent to your SimpleX contacts.</string>
@@ -1257,14 +1257,14 @@
   <string name="address_welcome_message">Welcome message</string>
   <string name="enter_welcome_message_optional">Enter welcome message… (optional)</string>
   <string name="save_settings_question">Save settings?</string>
-  <string name="save_auto_accept_settings">Save SimpleX address settings</string>
+  <string name="save_auto_accept_settings">Save contact address settings</string>
   <string name="delete_address">Delete address</string>
   <string name="invite_friends">Invite friends</string>
   <string name="email_invite_subject">Let\'s talk in SimpleX Chat</string>
   <string name="email_invite_body">Hi!\nConnect to me via SimpleX Chat: %s</string>
   <string name="for_social_media">For social media</string>
   <string name="or_to_share_privately">Or to share privately</string>
-  <string name="simplex_address_or_1_time_link">SimpleX address or 1-time link?</string>
+  <string name="simplex_address_or_1_time_link">Contact address or 1-time link?</string>
   <string name="create_1_time_link">Create 1-time link</string>
   <string name="new_1_time_link">New 1-time link</string>
   <string name="onboarding_send_1_time_link">Send the link via any messenger - it\'s secure. Ask to paste into SimpleX.</string>
@@ -2434,7 +2434,7 @@
   <string name="message_reactions">Message reactions</string>
   <string name="voice_messages">Voice messages</string>
   <string name="files_and_media">Files and media</string>
-  <string name="simplex_links">SimpleX links</string>
+  <string name="simplex_links">Connection links</string>
   <string name="recent_history">Visible history</string>
   <string name="audio_video_calls">Audio/video calls</string>
   <string name="feature_enabled">enabled</string>
@@ -2499,8 +2499,8 @@
   <string name="prohibit_message_reactions_group">Prohibit messages reactions.</string>
   <string name="allow_to_send_files">Allow to send files and media.</string>
   <string name="prohibit_sending_files">Prohibit sending files and media.</string>
-  <string name="allow_to_send_simplex_links">Allow to send SimpleX links.</string>
-  <string name="prohibit_sending_simplex_links">Prohibit sending SimpleX links</string>
+  <string name="allow_to_send_simplex_links">Allow to send connection links.</string>
+  <string name="prohibit_sending_simplex_links">Prohibit sending connection links</string>
   <string name="enable_sending_recent_history">Send up to 100 last messages to new members.</string>
   <string name="disable_sending_recent_history">Do not send history to new members.</string>
   <string name="enable_sending_member_reports">Allow to report messsages to moderators.</string>
@@ -2519,8 +2519,8 @@
   <string name="message_reactions_are_prohibited">Message reactions are prohibited.</string>
   <string name="group_members_can_send_files">Members can send files and media.</string>
   <string name="files_are_prohibited_in_group">Files and media are prohibited.</string>
-  <string name="group_members_can_send_simplex_links">Members can send SimpleX links.</string>
-  <string name="simplex_links_are_prohibited_in_group">SimpleX links are prohibited.</string>
+  <string name="group_members_can_send_simplex_links">Members can send connection links.</string>
+  <string name="simplex_links_are_prohibited_in_group">Connection links are prohibited.</string>
   <string name="recent_history_is_sent_to_new_members">Up to 100 last messages are sent to new members.</string>
   <string name="recent_history_is_not_sent_to_new_members">History is not sent to new members.</string>
   <string name="group_members_can_send_reports">Members can report messsages to moderators.</string>
@@ -2547,7 +2547,7 @@
   <string name="group_members_can_add_message_reactions_channel">Subscribers can add message reactions.</string>
   <string name="group_members_can_send_voice_channel">Subscribers can send voice messages.</string>
   <string name="group_members_can_send_files_channel">Subscribers can send files and media.</string>
-  <string name="group_members_can_send_simplex_links_channel">Subscribers can send SimpleX links.</string>
+  <string name="group_members_can_send_simplex_links_channel">Subscribers can send connection links.</string>
   <string name="group_members_can_send_reports_channel">Subscribers can report messsages to moderators.</string>
   <string name="recent_history_is_sent_to_new_members_channel">Up to 100 last messages are sent to new subscribers.</string>
   <string name="recent_history_is_not_sent_to_new_members_channel">History is not sent to new subscribers.</string>
@@ -2794,7 +2794,7 @@
   <string name="v6_4_1_welcome_contacts_descr">Set profile bio and welcome message.</string>
   <string name="v6_4_1_keep_chats_clean">Keep your chats clean</string>
   <string name="v6_4_1_keep_chats_clean_descr">Enable disappearing messages by default.</string>
-  <string name="v6_4_1_short_address">Short SimpleX address</string>
+  <string name="v6_4_1_short_address">Short contact address</string>
   <string name="v6_4_1_short_address_create">Create your address</string>
   <string name="v6_4_1_short_address_update">Update your address</string>
   <string name="v6_4_1_short_address_share">Share your address</string>
@@ -2934,7 +2934,7 @@
   <string name="connect_plan_you_are_already_connecting_to_vName"><![CDATA[You are already connecting to <b>%1$s</b>.]]></string>
   <string name="connect_plan_already_connecting">Already connecting!</string>
   <string name="connect_plan_you_are_already_connecting_via_this_one_time_link">You are already connecting via this one-time link!</string>
-  <string name="connect_plan_this_is_your_own_simplex_address">This is your own SimpleX address!</string>
+  <string name="connect_plan_this_is_your_own_simplex_address">This is your own contact address!</string>
   <string name="connect_plan_repeat_connection_request">Repeat connection request?</string>
   <string name="connect_plan_you_have_already_requested_connection_via_this_address">You have already requested connection via this address!</string>
   <string name="connect_plan_join_your_group">Join your group?</string>
