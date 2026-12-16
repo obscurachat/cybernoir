@@ -1,0 +1,40 @@
+name: Warm Haskell core cache
+
+# Builds the Haskell core on the DEFAULT branch and saves it to the cache.
+# GitHub lets any branch/tag restore caches created on the default branch,
+# so after this runs once, every cn-v* release build restores the core
+# instead of recompiling it (~80 min -> ~15-20 min).
+#
+# The build step only runs on a cache MISS, so once the core is cached this
+# finishes in seconds on later master pushes. Re-run by hand from the
+# Actions tab (workflow_dispatch) if you ever want to force-refresh it.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache Haskell core (arm64-v8a)
+        id: core-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/core
+          key: cn-core-arm64-${{ hashFiles('src/**', 'cabal.project', 'cabal.project.freeze', '*.cabal', 'scripts/ci/android/build-core.sh') }}
+
+      - name: Build Haskell core (arm64-v8a)
+        if: steps.core-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/core
+          scripts/ci/android/build-core.sh ~/core/android-core-arm64-v8a.tar.gz
