@@ -4,6 +4,14 @@ name: Cyber Noir release APK
 # signs it with YOUR keystore, and publishes a GitHub Release so
 # Obtainium can pull the update to the phone.
 #
+# The SimpleX Haskell core (libsimplex.so, arm64) is VENDORED in-tree at
+#   apps/multiplatform/common/src/commonMain/cpp/android/libs/arm64-v8a/
+# It is the unmodified official 7.1.9 build (see UPSTREAM_BASELINE). This
+# fork only changes the Kotlin UI, so the core is never recompiled: every
+# build is just Gradle (~10-15 min), with no Nix, no Haskell, no core cache.
+# To move to a new SimpleX version: rebase the UI, drop in that version's
+# official arm64 libsimplex.so, and bump UPSTREAM_BASELINE.
+#
 # Trigger: push a tag like  cn-v1.0.0
 
 on:
@@ -27,27 +35,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up JDK
+      - name: Set up JDK (with Gradle cache)
         uses: actions/setup-java@v5
         with:
           distribution: corretto
           java-version: ${{ env.JAVA_VER }}
+          cache: gradle
 
-      - name: Cache Haskell core (arm64-v8a)
-        id: core-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/core
-          key: cn-core-arm64-${{ hashFiles('src/**', 'cabal.project', 'cabal.project.freeze', '*.cabal', 'scripts/ci/android/build-core.sh') }}
-
-      - name: Build Haskell core (arm64-v8a)
-        if: steps.core-cache.outputs.cache-hit != 'true'
+      - name: Confirm vendored core is present
         run: |
-          mkdir -p ~/core
-          scripts/ci/android/build-core.sh ~/core/android-core-arm64-v8a.tar.gz
-
-      - name: Install Haskell core into the Android build
-        run: scripts/ci/android/install-core.sh ~/core/android-core-arm64-v8a.tar.gz
+          CORE=apps/multiplatform/common/src/commonMain/cpp/android/libs/arm64-v8a/libsimplex.so
+          test -f "$CORE" || { echo "Vendored core missing: $CORE"; exit 1; }
+          echo "Core: $(ls -la "$CORE" | awk '{print $5}') bytes"
+          file "$CORE"
 
       - name: Assemble foss release APK
         working-directory: apps/multiplatform
