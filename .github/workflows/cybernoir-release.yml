@@ -54,14 +54,17 @@ jobs:
         run: |
           ./gradlew --no-daemon --console=plain \
             -Psimplex.assets.dir=../../assets \
-            -Pandroid.injected.build.abi=arm64-v8a \
             :android:assembleFossRelease
 
-      - name: Locate built APK
+      - name: Locate built arm64 APK
         id: apk
         run: |
-          APK=$(find apps/multiplatform/android/build/intermediates/apk/foss/release -name "*.apk" | head -n1)
-          if [ -z "$APK" ]; then echo "No APK found"; exit 1; fi
+          BASE=apps/multiplatform/android/build/outputs/apk/foss/release
+          APK=""
+          if [ -f "$BASE/simplex.apk" ]; then APK="$BASE/simplex.apk"; fi
+          if [ -z "$APK" ]; then APK=$(find "$BASE" -name '*.apk' | grep -iE 'arm64' | grep -ivE 'armeabi|armv7|unsigned' | head -n1); fi
+          if [ -z "$APK" ]; then APK=$(find "$BASE" -name '*.apk' | grep -ivE 'armeabi|armv7|simplex-armv7a' | head -n1); fi
+          if [ -z "$APK" ]; then echo "No arm64 release APK found in $BASE"; ls -R "$BASE" || true; exit 1; fi
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "Found APK: $APK"
 
