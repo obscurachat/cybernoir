@@ -1,0 +1,92 @@
+name: Cyber Noir release APK
+
+# Builds the foss release APK (arm64-v8a, for GrapheneOS on Pixel),
+# signs it with YOUR keystore, and publishes a GitHub Release so
+# Obtainium can pull the update to the phone.
+#
+# Trigger: push a tag like  cn-v1.0.0
+
+on:
+  push:
+    tags:
+      - "cn-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  JAVA_VER: "17"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: corretto
+          java-version: ${{ env.JAVA_VER }}
+
+      - name: Cache Haskell core (arm64-v8a)
+        id: core-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/core
+          key: cn-core-arm64-${{ hashFiles('src/**', 'cabal.project', 'cabal.project.freeze', '*.cabal', 'scripts/ci/android/build-core.sh') }}
+
+      - name: Build Haskell core (arm64-v8a)
+        if: steps.core-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/core
+          scripts/ci/android/build-core.sh ~/core/android-core-arm64-v8a.tar.gz
+
+      - name: Install Haskell core into the Android build
+        run: scripts/ci/android/install-core.sh ~/core/android-core-arm64-v8a.tar.gz
+
+      - name: Assemble foss release APK
+        working-directory: apps/multiplatform
+        run: |
+          ./gradlew --no-daemon --console=plain \
+            -Psimplex.assets.dir=../../assets \
+            -Pandroid.injected.build.abi=arm64-v8a \
+            :android:assembleFossRelease
+
+      - name: Locate built APK
+        id: apk
+        run: |
+          APK=$(find apps/multiplatform/android/build/intermediates/apk/foss/release -name "*.apk" | head -n1)
+          if [ -z "$APK" ]; then echo "No APK found"; exit 1; fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "Found APK: $APK"
+
+      - name: Decode signing keystore
+        run: echo "${{ secrets.CN_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/cybernoir.jks"
+
+      - name: Zipalign and sign with Cyber Noir key
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+          OUT="$RUNNER_TEMP/cybernoir-${{ github.ref_name }}-arm64-v8a.apk"
+          "$BT/zipalign" -f -p 4 "${{ steps.apk.outputs.path }}" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/cybernoir.jks" \
+            --ks-pass pass:"${{ secrets.CN_KEYSTORE_PASS }}" \
+            --key-pass pass:"${{ secrets.CN_KEY_PASS }}" \
+            --ks-key-alias "${{ secrets.CN_KEY_ALIAS }}" \
+            --out "$OUT" \
+            "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs "$OUT"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Cyber Noir ${{ github.ref_name }}
+          files: ${{ env.OUT }}
+          fail_on_unmatched_files: true
