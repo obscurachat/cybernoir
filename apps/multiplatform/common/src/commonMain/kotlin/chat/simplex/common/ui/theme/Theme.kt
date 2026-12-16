@@ -735,8 +735,8 @@ val SimplexColorPaletteApp = AppColors(
 )
 
 val BlackColorPalette = darkColors(
-  primary = Color(0xff0077e0),  // If this value changes also need to update #0088ff in string resource files
-  primaryVariant = Color(0xff0077e0),
+  primary = Color(0xFF6B7280),  // Cyber Noir mono accent (was SimpleX blue 0xff0077e0)
+  primaryVariant = Color(0xFF4B5563),
   secondary = HighOrLowlight,
   secondaryVariant = DarkGray,
   background = Color(0xff070707),
