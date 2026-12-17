@@ -132,6 +132,19 @@ fun SettingsLayout(
     }
     SectionDividerSpaced()
 
+    // Cyber Noir: quick dark/light toggle (Cyber Noir dark = BLACK theme, light = command-center light)
+    val cyberNoirDark = isInDarkTheme()
+    SectionView("APPEARANCE") {
+      SettingsActionItem(
+        painterResource(MR.images.ic_light_mode),
+        "DARK MODE  ·  " + (if (cyberNoirDark) "ON" else "OFF"),
+        { ThemeManager.applyTheme(if (cyberNoirDark) DefaultTheme.LIGHT.themeName else DefaultTheme.BLACK.themeName) },
+        textColor = if (cyberNoirDark) MaterialTheme.colors.primary else Color.Unspecified,
+        disabled = stopped
+      )
+    }
+    SectionDividerSpaced()
+
     SectionView {
       SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.appearance_settings), showSettingsModal { AppearanceView(it) })
       SettingsActionItem(painterResource(MR.images.ic_lock), stringResource(MR.strings.your_privacy), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, disabled = stopped)

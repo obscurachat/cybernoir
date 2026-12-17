@@ -690,12 +690,12 @@ val DarkColorPaletteApp = AppColors(
 )
 
 val LightColorPalette = lightColors(
-  primary = SimplexBlue,  // If this value changes also need to update #0088ff in string resource files
-  primaryVariant = SimplexBlue,
-  secondary = HighOrLowlight,
-  secondaryVariant = LightGray,
+  primary = Color(0xFF5A6472),  // Cyber Noir light: graphite steel accent (readable on white)
+  primaryVariant = Color(0xFF3D4650),
+  secondary = Color(0xFF6E7681),  // mid-grey secondary text
+  secondaryVariant = Color(0xFFD8DCE2),  // light hairline border
   error = Color.Red,
-//  background = Color.White,
+  background = Color(0xFFF3F4F6),  // off-white command-center canvas
   surface = Color.White,
 //  onPrimary = Color.White,
 //  onSecondary = Color.Black,
@@ -703,12 +703,12 @@ val LightColorPalette = lightColors(
 //  onSurface = Color.Black,
 )
 val LightColorPaletteApp = AppColors(
-  title = SimplexBlue,
-  primaryVariant2 = Color(0xFFE9F7FF),
-  sentMessage = Color(0xFFE9F7FF),
-  sentQuote = Color(0xFFD6F0FF),
-  receivedMessage = Color(0xfff5f5f6),
-  receivedQuote = Color(0xffececee),
+  title = Color(0xFF2A2F37),  // Cyber Noir light: charcoal title
+  primaryVariant2 = Color(0xFFEDEFF2),
+  sentMessage = Color(0xFFE7EAEF),  // "me" bubble light grey
+  sentQuote = Color(0xFFDCE0E6),
+  receivedMessage = Color(0xFFFFFFFF),  // "them" bubble white
+  receivedQuote = Color(0xFFEDEFF2),
 )
 
 val SimplexColorPalette = darkColors(
