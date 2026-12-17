@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.icerock.moko.resources.ImageResource
 import chat.simplex.common.views.contacts.ContactListNavLinkView
+import chat.simplex.common.views.localauth.SetAppPasscodeView
 import chat.simplex.common.views.usersettings.SetDeliveryReceiptsView
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
@@ -404,6 +405,7 @@ private val cyberNoirTab = mutableStateOf(CyberNoirTab.MESSAGES)
 fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stopped: Boolean) {
   val tab = cyberNoirTab
   CyberNoirApplyDefaults()
+  Box(Modifier.fillMaxSize()) {
   Column(Modifier.fillMaxSize()) {
     Box(Modifier.weight(1f).fillMaxWidth()) {
       CompositionLocalProvider(LocalInTabShell provides true) {
@@ -428,6 +430,52 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
       }
     }
     CyberNoirBottomBar(tab)
+  }
+  CyberNoirForceLock()
+  }
+}
+
+// Cyber Noir: mandatory PIN + panic code at first setup — a non-dismissable full-screen overlay
+// shown until both are set. Gated by cyberNoirLockForced so it prompts once (existing profiles too).
+@Composable
+private fun CyberNoirForceLock() {
+  val forced = remember { appPrefs.cyberNoirLockForced.state }
+  val performLA = remember { appPrefs.performLA.state }
+  val selfDestruct = remember { appPrefs.selfDestruct.state }
+  val user = chatModel.currentUser.value
+  val running = chatModel.chatRunning.value == true
+  if (forced.value || user == null || !running) return
+  if (performLA.value && selfDestruct.value) {
+    LaunchedEffect(Unit) { appPrefs.cyberNoirLockForced.set(true) }
+    return
+  }
+  Surface(Modifier.fillMaxSize(), color = MaterialTheme.colors.background) {
+    if (!performLA.value) {
+      SetAppPasscodeView(
+        title = "Set your access PIN",
+        reason = "Cyber Noir stays locked behind a PIN. This is required to continue.",
+        submit = {
+          appPrefs.performLA.set(true)
+          appPrefs.laMode.set(LAMode.PASSCODE)
+          appPrefs.laLockDelay.set(30)
+        },
+        cancel = {},
+        close = {}
+      )
+    } else {
+      SetAppPasscodeView(
+        passcodeKeychain = DatabaseUtils.ksSelfDestructPassword,
+        prohibitedPasscodeKeychain = DatabaseUtils.ksAppPassword,
+        title = "Set your panic code",
+        reason = "A second, different code. Entering it wipes everything and opens an empty profile if you are ever forced to unlock.",
+        submit = {
+          appPrefs.selfDestruct.set(true)
+          appPrefs.cyberNoirLockForced.set(true)
+        },
+        cancel = {},
+        close = {}
+      )
+    }
   }
 }
 
