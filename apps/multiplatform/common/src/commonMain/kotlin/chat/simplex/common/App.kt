@@ -18,6 +18,9 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
+import dev.icerock.moko.resources.ImageResource
 import chat.simplex.common.views.usersettings.SetDeliveryReceiptsView
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
@@ -379,14 +382,91 @@ fun StartPartOfScreen(userPickerState: MutableStateFlow<AnimatedViewState>) {
   } else {
     val stopped = chatModel.chatRunning.value == false
     if (chatModel.sharedContent.value == null) {
-      CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
-        ChatListView(chatModel, userPickerState, AppLock::setPerformLA, stopped)
-      }
+      CyberNoirTabShell(userPickerState, stopped)
     } else {
       // LALAL initial load of view doesn't show blur. Focusing text field shows it
       CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler(keyboardCoversBar = false)) {
         ShareListView(chatModel, stopped)
       }
+    }
+  }
+}
+
+// ===== Cyber Noir: bottom-tab shell (Messages / Contacts / Calls / Settings) =====
+enum class CyberNoirTab { MESSAGES, CONTACTS, CALLS, SETTINGS }
+
+private val cyberNoirTab = mutableStateOf(CyberNoirTab.MESSAGES)
+
+@Composable
+fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stopped: Boolean) {
+  val tab = cyberNoirTab
+  Column(Modifier.fillMaxSize()) {
+    Box(Modifier.weight(1f).fillMaxWidth()) {
+      CompositionLocalProvider(LocalInTabShell provides true) {
+        when (tab.value) {
+          CyberNoirTab.MESSAGES ->
+            CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
+              ChatListView(chatModel, userPickerState, AppLock::setPerformLA, stopped)
+            }
+          CyberNoirTab.SETTINGS ->
+            CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
+              SettingsView(chatModel, AppLock::setPerformLA, close = { cyberNoirTab.value = CyberNoirTab.MESSAGES })
+            }
+          CyberNoirTab.CONTACTS -> CyberNoirTabPlaceholder("CONTACTS", "Your people, separate from chats.")
+          CyberNoirTab.CALLS -> CyberNoirTabPlaceholder("CALLS", "Encrypted call history.")
+        }
+      }
+    }
+    CyberNoirBottomBar(tab)
+  }
+}
+
+@Composable
+private fun CyberNoirBottomBar(tab: MutableState<CyberNoirTab>) {
+  Column {
+    Divider(color = MaterialTheme.colors.secondaryVariant, thickness = 1.dp)
+    Row(
+      Modifier
+        .fillMaxWidth()
+        .background(MaterialTheme.colors.surface)
+        .navigationBarsPadding()
+        .padding(top = 9.dp, bottom = 7.dp),
+      horizontalArrangement = Arrangement.SpaceAround,
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      CyberNoirTabItem(tab, CyberNoirTab.MESSAGES, MR.images.ic_forum, "MESSAGES")
+      CyberNoirTabItem(tab, CyberNoirTab.CONTACTS, MR.images.ic_person, "CONTACTS")
+      CyberNoirTabItem(tab, CyberNoirTab.CALLS, MR.images.ic_call, "CALLS")
+      CyberNoirTabItem(tab, CyberNoirTab.SETTINGS, MR.images.ic_settings, "SETTINGS")
+    }
+  }
+}
+
+@Composable
+private fun CyberNoirTabItem(tab: MutableState<CyberNoirTab>, which: CyberNoirTab, icon: ImageResource, label: String) {
+  val active = tab.value == which
+  val color = if (active) MaterialTheme.colors.primary else MaterialTheme.colors.secondary
+  Column(
+    Modifier
+      .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tab.value = which }
+      .padding(horizontal = 12.dp, vertical = 2.dp),
+    horizontalAlignment = Alignment.CenterHorizontally
+  ) {
+    Icon(painterResource(icon), label, Modifier.size(21.dp), tint = color)
+    Spacer(Modifier.height(4.dp))
+    Text(label, fontSize = 8.5.sp, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace, color = color)
+  }
+}
+
+@Composable
+private fun CyberNoirTabPlaceholder(title: String, subtitle: String) {
+  Box(Modifier.fillMaxSize().background(MaterialTheme.colors.background), contentAlignment = Alignment.Center) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(title, fontSize = 16.sp, letterSpacing = 4.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.onBackground)
+      Spacer(Modifier.height(10.dp))
+      Text(subtitle, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.secondary)
+      Spacer(Modifier.height(16.dp))
+      Text("COMING NEXT BUILD", fontSize = 9.sp, letterSpacing = 2.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.secondaryVariant)
     }
   }
 }

@@ -154,9 +154,15 @@ private fun showNewChatSheet(oneHandUI: State<Boolean>) {
   }
 }
 
+// Cyber Noir: inside the bottom-tab shell, force the chat list into top-bar mode so its
+// toolbar and search render on top and the bottom stays free for the tab bar (no double bottom bar).
+@Composable
+private fun chatListOneHandUI(): State<Boolean> =
+  if (LocalInTabShell.current) remember { mutableStateOf(false) } else remember { appPrefs.oneHandUI.state }
+
 @Composable
 fun ToggleChatListCard() {
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = chatListOneHandUI()
   val onClose = {
     appPrefs.oneHandUICardShown.set(true)
     AlertManager.shared.showAlertMsg(
@@ -241,7 +247,7 @@ private fun ToolbarSegment(
 // Spec: spec/client/chat-list.md#ChatListView
 @Composable
 fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<AnimatedViewState>, setPerformLA: (Boolean) -> Unit, stopped: Boolean) {
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = chatListOneHandUI()
 
   LaunchedEffect(Unit) {
     if (noticesShown) return@LaunchedEffect
@@ -492,7 +498,7 @@ private fun BoxScope.ChatListWithLoadingScreen(searchText: MutableState<TextFiel
 
 @Composable
 private fun AndroidOnboardingCards() {
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = chatListOneHandUI()
   val topPad = topPaddingToContent(false)
   val bottomPad = if (oneHandUI.value) {
     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + AppBarHeight * fontSizeSqrtMultiplier
@@ -581,7 +587,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
   val serversSummary: MutableState<PresentedServersSummary?> = remember { mutableStateOf(null) }
   val barButtons = arrayListOf<@Composable RowScope.() -> Unit>()
   val updatingProgress = remember { chatModel.updatingProgress }.value
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = chatListOneHandUI()
 
   if (updatingProgress != null) {
     barButtons.add {
@@ -971,7 +977,7 @@ private fun ChatListSearchBar(listState: LazyListState, searchText: MutableState
           }
       }
     }
-    val oneHandUI = remember { appPrefs.oneHandUI.state }
+    val oneHandUI = chatListOneHandUI()
     Divider(Modifier.align(if (oneHandUI.value) Alignment.TopStart else Alignment.BottomStart))
   }
 }
@@ -1048,7 +1054,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
   var previousIndex by remember { mutableStateOf(0) }
   var previousScrollOffset by remember { mutableStateOf(0) }
   val keyboardState by getKeyboardState()
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = chatListOneHandUI()
   val oneHandUICardShown = remember { appPrefs.oneHandUICardShown.state }
   val addressCreationCardShown = remember { appPrefs.addressCreationCardShown.state }
   val supporterBannerShown = remember { appPrefs.supporterBannerShown.state }
@@ -1176,7 +1182,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
           }
         }
       }
-    } else if (chatModel.bannerSlotFree(ChatListBanner.BadgePitch) && !supporterBannerShown.value && noShownBadge() && allChats.size > 3) {
+    } else if (false && chatModel.bannerSlotFree(ChatListBanner.BadgePitch) && !supporterBannerShown.value && noShownBadge() && allChats.size > 3) {  // Cyber Noir: no SimpleX supporter pitch
       item {
         SideEffect { chatModel.chatListBanner = ChatListBanner.BadgePitch }
         Box(Modifier.zIndex(1f).padding(16.dp)) {

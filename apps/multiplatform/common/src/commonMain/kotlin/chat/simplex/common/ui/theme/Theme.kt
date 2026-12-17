@@ -768,6 +768,10 @@ fun isInDarkTheme(): Boolean = !CurrentColors.collectAsState().value.colors.isLi
 @Composable
 expect fun isSystemInDarkTheme(): Boolean
 
+// Cyber Noir: true when the chat list is hosted inside the bottom-tab shell, so the list
+// renders its toolbar on top (not as a bottom bar) and leaves the bottom free for the tab bar.
+val LocalInTabShell = staticCompositionLocalOf { false }
+
 internal val LocalAppColors = staticCompositionLocalOf { LightColorPaletteApp }
 internal val LocalAppWallpaper = staticCompositionLocalOf { AppWallpaper() }
 
