@@ -575,26 +575,69 @@ private fun CyberNoirContactsTab() {
   }
 }
 
+private data class CallEntry(val name: String, val outgoing: Boolean, val missed: Boolean, val durLabel: String, val tsMillis: Long)
+
+@Composable
+private fun CyberNoirMakeCallButton() {
+  Box(
+    Modifier
+      .clip(RoundedCornerShape(10.dp))
+      .border(1.dp, MaterialTheme.colors.primary.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+      .clickable { cyberNoirTab.value = CyberNoirTab.CONTACTS }
+      .padding(horizontal = 22.dp, vertical = 11.dp)
+  ) {
+    Text("MAKE A CALL", fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 11.sp, color = MaterialTheme.colors.primary)
+  }
+}
+
 @Composable
 private fun CyberNoirCallsTab() {
+  val calls = remember(chatModel.chats.value) {
+    chatModel.chats.value.flatMap { chat ->
+      val name = chat.chatInfo.displayName
+      chat.chatItems.mapNotNull { ci ->
+        val c = ci.content
+        val dur = when (c) {
+          is CIContent.SndCall -> c.duration
+          is CIContent.RcvCall -> c.duration
+          else -> return@mapNotNull null
+        }
+        val outgoing = c is CIContent.SndCall
+        val durLabel = if (dur > 0) "${dur / 60}:${(dur % 60).toString().padStart(2, '0')}" else ""
+        CallEntry(name, outgoing, !outgoing && dur == 0, durLabel, ci.meta.itemTs.toEpochMilliseconds())
+      }
+    }.sortedByDescending { it.tsMillis }
+  }
   Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
     CyberNoirTabHeader("CALLS")
-    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-      Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(painterResource(MR.images.ic_call), null, Modifier.size(34.dp), tint = MaterialTheme.colors.secondary)
-        Spacer(Modifier.height(14.dp))
-        Text("Communicate Securely", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
-        Spacer(Modifier.height(8.dp))
-        Text("Encrypted calls · no phone number", fontFamily = FontFamily.Monospace, fontSize = 10.5.sp, letterSpacing = 0.5.sp, color = MaterialTheme.colors.secondary)
-        Spacer(Modifier.height(22.dp))
-        Box(
-          Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .border(1.dp, MaterialTheme.colors.primary.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-            .clickable { cyberNoirTab.value = CyberNoirTab.CONTACTS }
-            .padding(horizontal = 22.dp, vertical = 11.dp)
-        ) {
-          Text("MAKE A CALL", fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 11.sp, color = MaterialTheme.colors.primary)
+    if (calls.isEmpty()) {
+      Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          Icon(painterResource(MR.images.ic_call), null, Modifier.size(34.dp), tint = MaterialTheme.colors.secondary)
+          Spacer(Modifier.height(14.dp))
+          Text("Communicate Securely", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+          Spacer(Modifier.height(8.dp))
+          Text("No recent calls · encrypted, no phone number", fontFamily = FontFamily.Monospace, fontSize = 10.sp, letterSpacing = 0.4.sp, color = MaterialTheme.colors.secondary)
+          Spacer(Modifier.height(22.dp))
+          CyberNoirMakeCallButton()
+        }
+      }
+    } else {
+      Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        calls.forEach { e ->
+          Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colors.surface).border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+              Text(e.name.take(1).uppercase(), fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.secondary, fontSize = 15.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+              Text(e.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+              val dir = if (e.missed) "↙ MISSED" else if (e.outgoing) "↗ OUTGOING" else "↙ INCOMING"
+              Text(dir + (if (e.durLabel.isNotEmpty()) " · ${e.durLabel}" else ""), fontFamily = FontFamily.Monospace, fontSize = 9.5.sp, letterSpacing = 0.4.sp, color = if (e.missed) Color(0xFFC96A5A) else MaterialTheme.colors.secondary)
+            }
+            Icon(painterResource(MR.images.ic_call), "call", Modifier.size(18.dp).clickable { cyberNoirTab.value = CyberNoirTab.CONTACTS }, tint = MaterialTheme.colors.primary)
+          }
+          Divider(color = Color(0x22808080))
         }
       }
     }
