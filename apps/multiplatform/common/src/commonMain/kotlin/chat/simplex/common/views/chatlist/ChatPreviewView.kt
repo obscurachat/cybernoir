@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import dev.icerock.moko.resources.compose.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.text.*
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.*
@@ -645,7 +646,7 @@ fun unreadCountStr(n: Int): String {
       ts,
       Modifier.padding(bottom = 5.sp.toDp()).offset(x = if (appPlatform.isDesktop) 1.5.sp.toDp() else 0.dp),
       color = MaterialTheme.colors.secondary,
-      style = MaterialTheme.typography.body2.copy(fontSize = 13.sp),
+      style = MaterialTheme.typography.body2.copy(fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, letterSpacing = 0.5.sp),  // Cyber Noir mono timestamp
     )
   }
 }

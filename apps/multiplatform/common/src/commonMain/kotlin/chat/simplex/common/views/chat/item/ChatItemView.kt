@@ -42,7 +42,7 @@ import kotlin.math.*
 
 // TODO refactor so that FramedItemView can show all CIContent items if they're deleted (see Swift code)
 
-private val msgRectMaxRadius = 18.dp
+private val msgRectMaxRadius = 5.dp  // Cyber Noir: sharp command-center bubbles (was 18.dp rounded)
 private val msgBubbleMaxRadius = msgRectMaxRadius * 1.2f
 val msgTailWidthDp = 9.dp
 private val msgTailMinHeightDp = msgTailWidthDp * 1.254f // ~56deg

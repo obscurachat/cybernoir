@@ -735,12 +735,12 @@ val SimplexColorPaletteApp = AppColors(
 )
 
 val BlackColorPalette = darkColors(
-  primary = Color(0xFF6B7280),  // Cyber Noir mono accent (was SimpleX blue 0xff0077e0)
-  primaryVariant = Color(0xFF4B5563),
-  secondary = HighOrLowlight,
-  secondaryVariant = DarkGray,
-  background = Color(0xff070707),
-  surface = Color(0xff161617),
+  primary = Color(0xFF9AA7B4),  // Cyber Noir command-center steel accent (state only)
+  primaryVariant = Color(0xFF49535E),  // accent-dim
+  secondary = Color(0xFF8A9199),  // instrument-panel secondary text
+  secondaryVariant = Color(0xFF20242A),  // hairline border / divider line
+  background = Color(0xFF060708),  // command-center bg
+  surface = Color(0xFF0E1013),  // flat charcoal surface
   //  background = Color(0xFF121212),
   //  surface = Color(0xFF121212),
   error = Color.Red,
@@ -749,12 +749,12 @@ val BlackColorPalette = darkColors(
   //  onError: Color = Color.Black,
 )
 val BlackColorPaletteApp = AppColors(
-  title = Color(0xFFC9D3DE),  // Cyber Noir mono title (was SimpleX blue)
-  primaryVariant2 = Color(0xff243747),
-  sentMessage = Color(0xFF18262E),
-  sentQuote = Color(0xFF1D3847),
-  receivedMessage = Color(0xff1b1b1b),
-  receivedQuote = Color(0xff29292b),
+  title = Color(0xFFC9D3DE),  // Cyber Noir mono title
+  primaryVariant2 = Color(0xFF15181C),  // raised charcoal surface2
+  sentMessage = Color(0xFF12171C),  // command-center "me" bubble
+  sentQuote = Color(0xFF1A2730),
+  receivedMessage = Color(0xFF0E1013),  // command-center "them" bubble
+  receivedQuote = Color(0xFF1A1D22),
 )
 
 var systemInDarkThemeCurrently: Boolean = isInNightMode()

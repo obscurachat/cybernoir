@@ -19,6 +19,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.*
@@ -545,6 +546,36 @@ private fun ConnectButton(text: String, onClick: () -> Unit) {
   }
 }
 
+// Cyber Noir: live security strip — the instrument-panel trust signal shown under the chat-list header.
+@Composable
+fun CyberNoirSecurityStrip() {
+  Column(Modifier.fillMaxWidth().background(MaterialTheme.colors.surface)) {
+    Row(
+      Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+      Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF5FB49C)))
+      Text(
+        "SECURE · NO IDENTITY · PRIVATE ROUTING",
+        color = MaterialTheme.colors.secondary,
+        fontFamily = FontFamily.Monospace,
+        fontSize = 9.5.sp,
+        letterSpacing = 1.sp,
+      )
+      Spacer(Modifier.weight(1f))
+      Text(
+        "E2E",
+        color = MaterialTheme.colors.primary,
+        fontFamily = FontFamily.Monospace,
+        fontSize = 9.5.sp,
+        letterSpacing = 1.sp,
+      )
+    }
+    Divider(color = MaterialTheme.colors.secondaryVariant, thickness = 1.dp)
+  }
+}
+
 @Composable
 private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>, listState: LazyListState, stopped: Boolean, setPerformLA: (Boolean) -> Unit) {
   val serversSummary: MutableState<PresentedServersSummary?> = remember { mutableStateOf(null) }
@@ -659,9 +690,12 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
       if (!shouldShowOnboarding()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DEFAULT_SPACE_AFTER_ICON)) {
           Text(
-            stringResource(MR.strings.your_chats),
+            "CYBER NOIR",
             color = MaterialTheme.colors.onBackground,
+            fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.SemiBold,
+            fontSize = 15.sp,
+            letterSpacing = 3.sp,
           )
           SubscriptionStatusIndicator(
             click = {
@@ -1083,6 +1117,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
           }
           .background(MaterialTheme.colors.background)
         ) {
+        if (!shouldShowOnboarding()) CyberNoirSecurityStrip()
         if (oneHandUI.value) {
           Column(Modifier.consumeWindowInsets(WindowInsets.navigationBars).consumeWindowInsets(PaddingValues(bottom = AppBarHeight))) {
             Divider()
