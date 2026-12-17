@@ -20,7 +20,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.icerock.moko.resources.ImageResource
+import chat.simplex.common.views.contacts.ContactListNavLinkView
 import chat.simplex.common.views.usersettings.SetDeliveryReceiptsView
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
@@ -412,8 +415,14 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
             CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
               SettingsView(chatModel, AppLock::setPerformLA, close = { cyberNoirTab.value = CyberNoirTab.MESSAGES })
             }
-          CyberNoirTab.CONTACTS -> CyberNoirTabPlaceholder("CONTACTS", "Your people, separate from chats.")
-          CyberNoirTab.CALLS -> CyberNoirTabPlaceholder("CALLS", "Encrypted call history.")
+          CyberNoirTab.CONTACTS ->
+            CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
+              CyberNoirContactsTab()
+            }
+          CyberNoirTab.CALLS ->
+            CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
+              CyberNoirCallsTab()
+            }
         }
       }
     }
@@ -459,14 +468,63 @@ private fun CyberNoirTabItem(tab: MutableState<CyberNoirTab>, which: CyberNoirTa
 }
 
 @Composable
-private fun CyberNoirTabPlaceholder(title: String, subtitle: String) {
-  Box(Modifier.fillMaxSize().background(MaterialTheme.colors.background), contentAlignment = Alignment.Center) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      Text(title, fontSize = 16.sp, letterSpacing = 4.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.onBackground)
-      Spacer(Modifier.height(10.dp))
-      Text(subtitle, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.secondary)
-      Spacer(Modifier.height(16.dp))
-      Text("COMING NEXT BUILD", fontSize = 9.sp, letterSpacing = 2.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.secondaryVariant)
+private fun CyberNoirTabHeader(title: String) {
+  Column {
+    Row(
+      Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 11.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Text(title, fontFamily = FontFamily.Monospace, letterSpacing = 3.sp, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+    }
+    Divider(color = MaterialTheme.colors.secondaryVariant, thickness = 1.dp)
+  }
+}
+
+@Composable
+private fun CyberNoirContactsTab() {
+  val contacts = chatModel.chats.value.filter {
+    val ci = it.chatInfo
+    ci is ChatInfo.Direct && ci.contact.contactStatus == ContactStatus.Active && !ci.contact.chatDeleted && !ci.contact.isContactCard
+  }
+  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    CyberNoirTabHeader("CONTACTS")
+    if (contacts.isEmpty()) {
+      Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        Text("No contacts yet", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colors.secondary)
+      }
+    } else {
+      Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        contacts.forEach { chat ->
+          val sel = remember(chat.id) { mutableStateOf(false) }
+          ContactListNavLinkView(chat, sel, showDeletedChatIcon = false)
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun CyberNoirCallsTab() {
+  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    CyberNoirTabHeader("CALLS")
+    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(painterResource(MR.images.ic_call), null, Modifier.size(34.dp), tint = MaterialTheme.colors.secondary)
+        Spacer(Modifier.height(14.dp))
+        Text("Communicate Securely", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+        Spacer(Modifier.height(8.dp))
+        Text("Encrypted calls · no phone number", fontFamily = FontFamily.Monospace, fontSize = 10.5.sp, letterSpacing = 0.5.sp, color = MaterialTheme.colors.secondary)
+        Spacer(Modifier.height(22.dp))
+        Box(
+          Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .border(1.dp, MaterialTheme.colors.primary.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+            .clickable { cyberNoirTab.value = CyberNoirTab.CONTACTS }
+            .padding(horizontal = 22.dp, vertical = 11.dp)
+        ) {
+          Text("MAKE A CALL", fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 11.sp, color = MaterialTheme.colors.primary)
+        }
+      }
     }
   }
 }
