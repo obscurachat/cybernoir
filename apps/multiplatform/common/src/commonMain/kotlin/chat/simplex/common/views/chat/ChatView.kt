@@ -2949,7 +2949,9 @@ fun topPaddingToContent(chatView: Boolean, additionalTopBar: Boolean = false): D
   val oneHandUI = remember { appPrefs.oneHandUI.state }
   val chatBottomBar = remember { appPrefs.chatBottomBar.state }
   val reportsPadding = if (additionalTopBar) AppBarHeight * fontSizeSqrtMultiplier else 0.dp
-  return if (oneHandUI.value && (!chatView || chatBottomBar.value)) {
+  // Cyber Noir: inside the bottom-tab shell the chat list runs in top-bar mode, so reserve the top app bar height
+  val oneHand = oneHandUI.value && !LocalInTabShell.current
+  return if (oneHand && (!chatView || chatBottomBar.value)) {
     WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + reportsPadding
   } else {
     AppBarHeight * fontSizeSqrtMultiplier + WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + reportsPadding

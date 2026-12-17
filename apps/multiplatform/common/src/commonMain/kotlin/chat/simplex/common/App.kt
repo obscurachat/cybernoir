@@ -403,6 +403,7 @@ private val cyberNoirTab = mutableStateOf(CyberNoirTab.MESSAGES)
 @Composable
 fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stopped: Boolean) {
   val tab = cyberNoirTab
+  CyberNoirApplyDefaults()
   Column(Modifier.fillMaxSize()) {
     Box(Modifier.weight(1f).fillMaxWidth()) {
       CompositionLocalProvider(LocalInTabShell provides true) {
@@ -427,6 +428,27 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
       }
     }
     CyberNoirBottomBar(tab)
+  }
+}
+
+// Cyber Noir: apply privacy-max chat defaults once (7-day disappearing messages + delete-for-both-sides).
+@Composable
+private fun CyberNoirApplyDefaults() {
+  val userId = chatModel.currentUser.value?.userId
+  LaunchedEffect(userId) {
+    if (appPrefs.cyberNoirDefaultsApplied.get()) return@LaunchedEffect
+    val user = chatModel.currentUser.value ?: return@LaunchedEffect
+    if (chatModel.chatRunning.value != true) return@LaunchedEffect
+    val newFp = user.fullPreferences.copy(
+      timedMessages = TimedMessagesPreference(allow = FeatureAllowed.YES, ttl = 7 * 24 * 60 * 60),
+      fullDelete = SimpleChatPreference(allow = FeatureAllowed.YES),
+    )
+    val newProfile = user.profile.toProfile().copy(preferences = newFp.toPreferences())
+    val updated = chatModel.controller.apiUpdateProfile(user.remoteHostId, newProfile)
+    if (updated != null) {
+      chatModel.updateCurrentUser(user.remoteHostId, updated.first, newFp)
+      appPrefs.cyberNoirDefaultsApplied.set(true)
+    }
   }
 }
 
