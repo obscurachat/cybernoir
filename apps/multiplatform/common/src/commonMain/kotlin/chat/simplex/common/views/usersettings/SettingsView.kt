@@ -121,6 +121,9 @@ fun SettingsLayout(
 
     // Cyber Noir: TOR routing quick toggle
     val cyberNoirSocksOn = remember { chatModel.controller.appPrefs.networkUseSocksProxy.state }
+    // Cyber Noir: screen guard (FLAG_SECURE) quick toggle — reuses SimpleX's privacyProtectScreen pref,
+    // applied live by the observer in MainActivity. Blocks screenshots + hides content in recent apps.
+    val cyberNoirScreenGuard = remember { chatModel.controller.appPrefs.privacyProtectScreen.state }
     SectionView("SECURITY") {
       SettingsActionItem(
         painterResource(MR.images.ic_security),
@@ -128,6 +131,12 @@ fun SettingsLayout(
         { cyberNoirToggleTor(!cyberNoirSocksOn.value) },
         textColor = if (cyberNoirSocksOn.value) MaterialTheme.colors.primary else Color.Unspecified,
         disabled = stopped
+      )
+      SettingsActionItem(
+        painterResource(MR.images.ic_lock),
+        "SCREEN GUARD  ·  " + (if (cyberNoirScreenGuard.value) "ON" else "OFF"),
+        { chatModel.controller.appPrefs.privacyProtectScreen.set(!cyberNoirScreenGuard.value) },
+        textColor = if (cyberNoirScreenGuard.value) MaterialTheme.colors.primary else Color.Unspecified
       )
     }
     SectionDividerSpaced()
