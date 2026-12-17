@@ -79,6 +79,24 @@ val simplexTeamUri =
 val simplexNewsUri =
   "simplex:/c#grcfG3ulVI4Sh6ow33qBsmSk7uEy3gRSl2KkJ5ER6tA?h=smp18.simplex.im"
 
+// Cyber Noir: toggle TOR (SOCKS proxy) routing, reusing SimpleX's network-config flow.
+private fun cyberNoirToggleTor(enable: Boolean) {
+  val c = chatModel.controller
+  AlertManager.shared.showAlertDialog(
+    title = if (enable) generalGetString(MR.strings.confirm_verb) + " · TOR" else "TOR off",
+    text = if (enable) "Route all traffic through TOR (SOCKS proxy on this device). Tor/Orbot must be running or you won't be able to connect." else "Connect directly, without TOR.",
+    confirmText = generalGetString(MR.strings.confirm_verb),
+    onConfirm = {
+      withBGApi {
+        val conf = if (enable) c.getNetCfg().withProxy(c.appPrefs.networkProxy.get()) else c.getNetCfg().copy(socksProxy = null)
+        c.apiSetNetworkConfig(conf)
+        c.setNetCfg(conf)
+        c.appPrefs.networkUseSocksProxy.set(enable)
+      }
+    }
+  )
+}
+
 @Composable
 fun SettingsLayout(
   stopped: Boolean,
@@ -100,6 +118,19 @@ fun SettingsLayout(
   val notificationsMode = remember { chatModel.controller.appPrefs.notificationsMode.state }
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.your_settings))
+
+    // Cyber Noir: TOR routing quick toggle
+    val cyberNoirSocksOn = remember { chatModel.controller.appPrefs.networkUseSocksProxy.state }
+    SectionView("SECURITY") {
+      SettingsActionItem(
+        painterResource(MR.images.ic_security),
+        "TOR  ·  " + (if (cyberNoirSocksOn.value) "ON" else "OFF"),
+        { cyberNoirToggleTor(!cyberNoirSocksOn.value) },
+        textColor = if (cyberNoirSocksOn.value) MaterialTheme.colors.primary else Color.Unspecified,
+        disabled = stopped
+      )
+    }
+    SectionDividerSpaced()
 
     SectionView {
       SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.appearance_settings), showSettingsModal { AppearanceView(it) })
