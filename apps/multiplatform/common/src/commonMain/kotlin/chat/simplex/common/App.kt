@@ -404,6 +404,7 @@ private val cyberNoirTab = mutableStateOf(CyberNoirTab.MESSAGES)
 @Composable
 fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stopped: Boolean) {
   val tab = cyberNoirTab
+  val cyberNoirDecoyOn = remember { appPrefs.cyberNoirDecoyActive.state }
   CyberNoirApplyDefaults()
   Box(Modifier.fillMaxSize()) {
   Column(Modifier.fillMaxSize()) {
@@ -411,7 +412,8 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
       CompositionLocalProvider(LocalInTabShell provides true) {
         when (tab.value) {
           CyberNoirTab.MESSAGES ->
-            CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
+            if (cyberNoirDecoyOn.value) CyberNoirDecoyMessages()
+            else CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
               ChatListView(chatModel, userPickerState, AppLock::setPerformLA, stopped)
             }
           CyberNoirTab.SETTINGS ->
@@ -420,7 +422,7 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
             }
           CyberNoirTab.CONTACTS ->
             CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
-              CyberNoirContactsTab()
+              if (cyberNoirDecoyOn.value) CyberNoirDecoyContacts() else CyberNoirContactsTab()
             }
           CyberNoirTab.CALLS ->
             CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
@@ -594,6 +596,131 @@ private fun CyberNoirCallsTab() {
         ) {
           Text("MAKE A CALL", fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 11.sp, color = MaterialTheme.colors.primary)
         }
+      }
+    }
+  }
+}
+
+// ===== Cyber Noir: panic-code decoy (believable random mock contacts + conversations) =====
+private data class DecoyMsg(val text: String, val fromMe: Boolean, val minsAgo: Int)
+private data class DecoyChat(val name: String, val msgs: List<DecoyMsg>)
+
+private val decoyNames = listOf("Mum","Dad","Sarah","Mike","Leila","Tom","Anna","Yusuf","Emma","David","Nadia","Chris","Omar","Sophie","Karim","Jake","Maya","Sam","Nora","Hassan","Lena","Ryan","Zara","Paul")
+private val decoyLines = listOf("ok see you then","haha yeah","did you get it?","call me when you're free","thanks!","on my way","sounds good","let me check and get back to you","no worries","see you tomorrow","can you send it over?","sure thing","running late, sorry","good morning","where are you?","almost there","perfect","talk later","yeah that works","did you eat already?","let's do it","ok cool","sorry just saw this","will do","any news?","all good here","see you soon")
+
+private fun genDecoyChats(seed: Long): List<DecoyChat> {
+  val r = kotlin.random.Random(seed)
+  val count = 5 + r.nextInt(5)
+  val names = decoyNames.shuffled(r).take(count)
+  return names.map { name ->
+    val n = 3 + r.nextInt(12)
+    var t = 1 + r.nextInt(4000)
+    val msgs = (0 until n).map {
+      val m = DecoyMsg(decoyLines[r.nextInt(decoyLines.size)], r.nextBoolean(), t)
+      t += 1 + r.nextInt(240)
+      m
+    }
+    DecoyChat(name, msgs)
+  }.sortedBy { c -> c.msgs.minOf { it.minsAgo } }
+}
+
+private fun decoyAgo(mins: Int): String = when {
+  mins < 60 -> "${mins}m"
+  mins < 1440 -> "${mins / 60}h"
+  else -> "${mins / 1440}d"
+}
+
+@Composable
+private fun decoyChats(): List<DecoyChat> {
+  val seedStr = remember { appPrefs.cyberNoirDecoySeed.get() }
+  val seed = remember(seedStr) { seedStr?.toLongOrNull() ?: 42L }
+  return remember(seed) { genDecoyChats(seed) }
+}
+
+@Composable
+private fun CyberNoirDecoyMessages() {
+  val chats = decoyChats()
+  var open by rememberSaveable { mutableStateOf(-1) }
+  if (open in chats.indices) {
+    CyberNoirDecoyConversation(chats[open]) { open = -1 }
+    return
+  }
+  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+      Text("MESSAGES", fontFamily = FontFamily.Monospace, letterSpacing = 3.sp, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+    }
+    Divider(color = MaterialTheme.colors.secondaryVariant, thickness = 1.dp)
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+      chats.forEachIndexed { i, c ->
+        val last = c.msgs.minByOrNull { it.minsAgo } ?: c.msgs.last()
+        Row(Modifier.fillMaxWidth().clickable { open = i }.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+          Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colors.surface).border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Text(c.name.take(1).uppercase(), fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.secondary, fontSize = 15.sp)
+          }
+          Spacer(Modifier.width(12.dp))
+          Column(Modifier.weight(1f)) {
+            Text(c.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+            Text((if (last.fromMe) "You: " else "") + last.text, fontSize = 12.sp, color = MaterialTheme.colors.secondary, maxLines = 1)
+          }
+          Spacer(Modifier.width(10.dp))
+          Text(decoyAgo(last.minsAgo), fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = MaterialTheme.colors.secondary)
+        }
+        Divider(color = Color(0x22808080))
+      }
+    }
+  }
+}
+
+@Composable
+private fun CyberNoirDecoyConversation(chat: DecoyChat, onBack: () -> Unit) {
+  BackHandler(onBack = onBack)
+  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+      Icon(painterResource(MR.images.ic_arrow_back_ios_new), "back", Modifier.size(20.dp).clickable(onClick = onBack), tint = MaterialTheme.colors.primary)
+      Spacer(Modifier.width(12.dp))
+      Text(chat.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+    }
+    Divider(color = MaterialTheme.colors.secondaryVariant, thickness = 1.dp)
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      chat.msgs.sortedByDescending { it.minsAgo }.forEach { m ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = if (m.fromMe) Arrangement.End else Arrangement.Start) {
+          Box(
+            Modifier.widthIn(max = 260.dp).clip(RoundedCornerShape(5.dp))
+              .background(if (m.fromMe) MaterialTheme.appColors.sentMessage else MaterialTheme.appColors.receivedMessage)
+              .border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(5.dp))
+              .padding(start = 10.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
+          ) {
+            Text(m.text, fontSize = 13.sp, color = MaterialTheme.colors.onBackground)
+          }
+        }
+      }
+    }
+    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      Box(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colors.surface).border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(8.dp)).padding(11.dp)) {
+        Text("Message", fontSize = 12.sp, color = MaterialTheme.colors.secondary)
+      }
+    }
+  }
+}
+
+@Composable
+private fun CyberNoirDecoyContacts() {
+  val chats = decoyChats()
+  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 11.dp)) {
+      Text("CONTACTS", fontFamily = FontFamily.Monospace, letterSpacing = 3.sp, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+    }
+    Divider(color = MaterialTheme.colors.secondaryVariant, thickness = 1.dp)
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+      chats.map { it.name }.sorted().forEach { name ->
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+          Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colors.surface).border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Text(name.take(1).uppercase(), fontFamily = FontFamily.Monospace, color = MaterialTheme.colors.secondary, fontSize = 15.sp)
+          }
+          Spacer(Modifier.width(12.dp))
+          Text(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colors.onBackground)
+        }
+        Divider(color = Color(0x22808080))
       }
     }
   }

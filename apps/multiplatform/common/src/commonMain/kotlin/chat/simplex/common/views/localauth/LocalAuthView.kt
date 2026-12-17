@@ -90,6 +90,11 @@ private fun deleteStorageAndRestart(m: ChatModel, password: String, completed: (
       if (createdUser != null) {
         m.controller.startChat(createdUser)
       }
+      // Cyber Noir: real data is wiped — activate the decoy so the panic profile shows believable
+      // random mock contacts + conversations instead of an obviously-empty account.
+      m.controller.appPrefs.cyberNoirDecoySeed.set(kotlin.random.Random.nextLong().toString())
+      m.controller.appPrefs.cyberNoirDecoyActive.set(true)
+      m.controller.appPrefs.cyberNoirLockForced.set(true)
       ModalManager.closeAllModalsEverywhere()
       AlertManager.shared.hideAllAlerts()
       AlertManager.privacySensitive.hideAllAlerts()

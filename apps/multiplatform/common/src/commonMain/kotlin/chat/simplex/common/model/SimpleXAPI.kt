@@ -170,6 +170,10 @@ class AppPreferences {
   val cyberNoirDefaultsApplied = mkBoolPreference("cyberNoirDefaultsApplied", false)
   // Cyber Noir: set true once the mandatory PIN + panic code have been set (or already present)
   val cyberNoirLockForced = mkBoolPreference("cyberNoirLockForced", false)
+  // Cyber Noir: panic-code decoy — after self-destruct wipes real data, show believable random mock
+  // contacts + conversations instead of an empty profile. Seed persists so the fake account is stable.
+  val cyberNoirDecoyActive = mkBoolPreference("cyberNoirDecoyActive", false)
+  val cyberNoirDecoySeed = mkStrPreference("cyberNoirDecoySeed", null)
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
   val networkProxy: SharedPreference<NetworkProxy> = SharedPreference(
