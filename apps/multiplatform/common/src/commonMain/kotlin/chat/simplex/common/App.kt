@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.icerock.moko.resources.ImageResource
 import chat.simplex.common.views.contacts.ContactListNavLinkView
+import chat.simplex.common.views.chatlist.showNewChatSheet
 import chat.simplex.common.views.localauth.SetAppPasscodeView
 import chat.simplex.common.views.usersettings.SetDeliveryReceiptsView
 import chat.simplex.common.model.*
@@ -558,19 +559,32 @@ private fun CyberNoirContactsTab() {
     val ci = it.chatInfo
     ci is ChatInfo.Direct && ci.contact.contactStatus == ContactStatus.Active && !ci.contact.chatDeleted && !ci.contact.isContactCard
   }
-  Column(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
-    CyberNoirTabHeader("CONTACTS")
-    if (contacts.isEmpty()) {
-      Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-        Text("No contacts yet", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colors.secondary)
-      }
-    } else {
-      Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-        contacts.forEach { chat ->
-          val sel = remember(chat.id) { mutableStateOf(false) }
-          ContactListNavLinkView(chat, sel, showDeletedChatIcon = false)
+  // Cyber Noir: the connect/add-contact button lives here on the Contacts tab (moved off
+  // the Messages floating button) so adding someone is where it makes sense.
+  val cnConnectOneHand = remember { mutableStateOf(false) }
+  Box(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
+    Column(Modifier.fillMaxSize()) {
+      CyberNoirTabHeader("CONTACTS")
+      if (contacts.isEmpty()) {
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+          Text("No contacts yet — tap + to connect", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colors.secondary)
+        }
+      } else {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+          contacts.forEach { chat ->
+            val sel = remember(chat.id) { mutableStateOf(false) }
+            ContactListNavLinkView(chat, sel, showDeletedChatIcon = false)
+          }
         }
       }
+    }
+    FloatingActionButton(
+      onClick = { showNewChatSheet(cnConnectOneHand) },
+      modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp).size(52.dp),
+      backgroundColor = MaterialTheme.colors.primary,
+      contentColor = Color.White,
+    ) {
+      Icon(painterResource(MR.images.ic_edit_filled), "connect", Modifier.size(22.dp))
     }
   }
 }

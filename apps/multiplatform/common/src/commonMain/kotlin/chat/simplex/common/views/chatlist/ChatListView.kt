@@ -126,7 +126,7 @@ private fun showSupportSimpleXDismissAlert() {
   )
 }
 
-private fun showNewChatSheet(oneHandUI: State<Boolean>) {
+internal fun showNewChatSheet(oneHandUI: State<Boolean>) {
   connectProgressManager.cancelConnectProgress()
   ModalManager.start.closeModals()
   ModalManager.end.closeModals()
@@ -294,7 +294,8 @@ fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animate
           setPerformLA,
         )
       }
-      if (searchText.value.text.isEmpty() && !chatModel.desktopNoUserNoRemote && chatModel.chatRunning.value == true) {
+      // Cyber Noir: the connect button lives on the Contacts tab, not floating on Messages.
+      if (searchText.value.text.isEmpty() && !chatModel.desktopNoUserNoRemote && chatModel.chatRunning.value == true && !LocalInTabShell.current) {
         NewChatSheetFloatingButton(oneHandUI, stopped)
       }
     }

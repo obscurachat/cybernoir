@@ -139,7 +139,9 @@ private fun ModalData.NewChatSheetLayout(
   val searchChatFilteredBySimplexLink = remember { mutableStateOf<Set<String>>(emptySet()) }
   val connectNameCandidate = remember { mutableStateOf<String?>(null) }
   val showUnreadAndFavorites = remember { ChatController.appPrefs.showUnreadAndFavorites.state }.value
-  val baseContactTypes = remember { listOf(ContactType.CARD, ContactType.CONTACT_WITH_REQUEST, ContactType.REQUEST, ContactType.RECENT) }
+  // Cyber Noir: drop ContactType.CARD so the preset "Ask SimpleX Team" contact card
+  // (which connects to SimpleX's own team, not us) is hidden. Support = CyberNoir Support (Ember).
+  val baseContactTypes = remember { listOf(ContactType.CONTACT_WITH_REQUEST, ContactType.REQUEST, ContactType.RECENT) }
   val contactTypes by remember(searchText.value.text.isEmpty()) {
     derivedStateOf { contactTypesSearchTargets(baseContactTypes, searchText.value.text.isEmpty()) }
   }
