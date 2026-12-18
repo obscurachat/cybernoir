@@ -73,5 +73,7 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Cyber Noir Veil ${{ github.ref_name }}
+          prerelease: true      # keeps Obtainium (watching Cyber Noir releases) from offering Veil as an update
+          make_latest: false
           files: ${{ env.OUT }}
           fail_on_unmatched_files: true
