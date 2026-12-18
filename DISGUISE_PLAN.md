@@ -38,7 +38,7 @@ Entering the secret code in the disguise screen opens the real app. A wrong code
 - "Inactive" = no successful unlock or app open for N days (store lastUnlockMs on every successful unlock/open).
 - Checked on app start AND by a periodic background worker (extend MessagesFetcherWorker or add a WorkManager job), so a phone left sitting still wipes.
 - Wipe = the same routine the panic code already uses (real data destroyed), then app starts clean.
-- Warning notification 24h before, generic wording, so a forgotten phone owner can open the app and reset the clock.
+- No warning notification (decided: none needed, silent wipe).
 - Clock/disguise unlock counts as an unlock. Wrong codes do not reset the clock.
 - Known limit: a phone that is switched off cannot wipe; it wipes at next start. Clock source = wall clock, so check for backwards clock changes.
-- Onboarding must state the 14-day default clearly.
+- Onboarding must state the 14-day default clearly (the only notice the user gets).
