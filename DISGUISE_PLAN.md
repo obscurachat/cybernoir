@@ -27,3 +27,8 @@ Entering the secret code in the disguise screen opens the real app. A wrong code
 - `common/.../views/localauth/` (new `DisguiseScreens.kt`, hook in `LocalAuthView`)
 - `common/.../views/usersettings/PrivacySettings.kt` (new Disguise section next to App Lock / Screen Guard)
 - Android-only code for alias switching and pinned shortcut (`android/src/main/java/...`)
+
+## Timer disguise details (from Benjamin, 2026-12-18)
+- Mimic the system Clock app: tab row (Alarm, Clock, Timer, Stopwatch), Timer tab with number keypad (digits fill HH:MM:SS from the right) and a Start button.
+- Secret code = the digits typed, unlock on Start. Real clock apps accept max 6 digits, so Timer-disguise codes are 6 digits max (calculator allows longer).
+- Wrong code starts a real countdown, as the clock would. Clock and Stopwatch tabs really work so nothing looks dead.
