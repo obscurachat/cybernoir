@@ -1,0 +1,29 @@
+# Disguise feature plan (Cyber Noir)
+
+Goal: the app can look like an ordinary utility (icon, name, and the lock screen).
+Entering the secret code in the disguise screen opens the real app. A wrong code just behaves like the utility.
+
+## What the code already gives us (checked 2026-12-18)
+- `MainActivity` plus `activity-alias` entries (`MainActivity_default`, `MainActivity_dark_blue`) already exist in `android/src/main/AndroidManifest.xml`. Icon switching by alias is already the pattern; we add more aliases.
+- App Lock lives in `common/.../views/localauth/` (`LocalAuthView.kt`, `PasscodeView.kt`, `SetAppPasscodeView.kt`). `LocalAuthView` compares the typed string with `authRequest.password`, and a self-destruct code path already exists (`ksSelfDestructPassword`). The disguise screen can reuse the same `submit` flow, so no new crypto is needed.
+- `LAMode` is `SYSTEM` (device biometrics) or `PASSCODE`. Disguise requires `PASSCODE` (biometric prompt would give the app away).
+- Screen Guard (FLAG_SECURE) already blanks the recent-apps thumbnail.
+
+## Design
+1. `DisguiseScreen` interface: takes `onSubmit(code: String)` and draws a lookalike UI. Adding a new disguise = one new composable plus one alias and icon.
+2. Presets v1: Calculator (digits then `=`), Timer/Clock (digits on the keypad then Start), Notes (code as the last word of a note then a Done action).
+3. Passcode while a disguise is on must be digits only (calculator constraint). Validate in `SetAppPasscodeView`.
+4. Decoy code: second code opens the decoy profile (reuses self-destruct/decoy plumbing, no wipe unless the user chose it).
+5. Brute-force guard: growing delay after repeated wrong submits.
+6. Custom disguise: user uploads an image and types a name; create a pinned shortcut (ShortcutManager.requestPinShortcut) with that icon/label and disable the real launcher alias. Needs a neutral cover screen for that case (default: calculator).
+7. Notifications: generic title, no message text, while a disguise is active.
+
+## Known limits (tell users honestly)
+- Settings > Apps and the app switcher label can still show the real name.
+- Hides from a casual look, not from forensic inspection.
+
+## Files to touch
+- `android/src/main/AndroidManifest.xml` (aliases), `res/mipmap-*` (icons per preset)
+- `common/.../views/localauth/` (new `DisguiseScreens.kt`, hook in `LocalAuthView`)
+- `common/.../views/usersettings/PrivacySettings.kt` (new Disguise section next to App Lock / Screen Guard)
+- Android-only code for alias switching and pinned shortcut (`android/src/main/java/...`)
