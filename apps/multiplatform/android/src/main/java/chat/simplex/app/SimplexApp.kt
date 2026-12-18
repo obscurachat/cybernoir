@@ -73,6 +73,7 @@ class SimplexApp: Application(), LifecycleEventObserver {
       }
     }
     context = this
+    initCyberNoirUpdater()
     initHaskell(packageName)
     initMultiplatform()
     reconfigureBroadcastReceivers()

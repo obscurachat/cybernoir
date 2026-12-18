@@ -174,6 +174,9 @@ class AppPreferences {
   // contacts + conversations instead of an empty profile. Seed persists so the fake account is stable.
   val cyberNoirDecoyActive = mkBoolPreference("cyberNoirDecoyActive", false)
   val cyberNoirDecoySeed = mkStrPreference("cyberNoirDecoySeed", null)
+  // Cyber Noir: in-app updater — version string the user dismissed from the banner, and last auto-check time (epoch ms as string).
+  val cyberNoirUpdateDismissed = mkStrPreference("cyberNoirUpdateDismissed", null)
+  val cyberNoirLastUpdateCheck = mkStrPreference("cyberNoirLastUpdateCheck", null)
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
   val networkProxy: SharedPreference<NetworkProxy> = SharedPreference(

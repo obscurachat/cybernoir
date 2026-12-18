@@ -154,6 +154,10 @@ fun SettingsLayout(
     }
     SectionDividerSpaced()
 
+    // Cyber Noir: in-app updater (Android only; no-op on desktop)
+    CyberNoirUpdateSection()
+    SectionDividerSpaced()
+
     SectionView {
       SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.appearance_settings), showSettingsModal { AppearanceView(it) })
       SettingsActionItem(painterResource(MR.images.ic_lock), stringResource(MR.strings.your_privacy), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, disabled = stopped)

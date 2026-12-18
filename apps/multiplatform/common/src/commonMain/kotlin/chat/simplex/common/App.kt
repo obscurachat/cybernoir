@@ -408,6 +408,8 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
   CyberNoirApplyDefaults()
   Box(Modifier.fillMaxSize()) {
   Column(Modifier.fillMaxSize()) {
+    // Cyber Noir: update-available banner at the top of Messages (not during the panic decoy)
+    if (tab.value == CyberNoirTab.MESSAGES && !cyberNoirDecoyOn.value) CyberNoirUpdateBanner()
     Box(Modifier.weight(1f).fillMaxWidth()) {
       CompositionLocalProvider(LocalInTabShell provides true) {
         when (tab.value) {
