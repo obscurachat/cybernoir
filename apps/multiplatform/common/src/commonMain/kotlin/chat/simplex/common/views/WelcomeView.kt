@@ -57,6 +57,24 @@ fun bioFitsLimit(bio: String): Boolean {
   return chatJsonLength(bio) <= MAX_BIO_LENGTH_BYTES
 }
 
+// Cyber Noir: profile names are auto-generated as a random, non-identifying handle
+// (Mullvad-style) at profile creation, so a user never has to type a real or
+// re-usable name. The field stays editable — anyone can overwrite it. The handle is
+// letters+digits only (no spaces/punctuation) so it passes chatValidName unchanged.
+private val cnNameAdjectives = listOf(
+  "Shadow", "Velvet", "Crimson", "Silent", "Neon", "Midnight", "Hollow", "Amber",
+  "Cobalt", "Ashen", "Ghost", "Static", "Obsidian", "Scarlet", "Hidden", "Phantom",
+  "Ember", "Iron", "Violet", "Dusk", "Onyx", "Smoke", "Pale", "Lunar"
+)
+private val cnNameNouns = listOf(
+  "Lantern", "Harbor", "Cipher", "Raven", "Vector", "Alley", "Signal", "Mirror",
+  "Fox", "Circuit", "Drift", "Echo", "Wraith", "Lotus", "Monsoon", "Falcon",
+  "Relay", "Haven", "Specter", "Beacon", "Marlow", "Orchid", "Tide", "Vesper"
+)
+
+fun randomCyberNoirName(): String =
+  "${cnNameAdjectives.random()}${cnNameNouns.random()}${(10..99).random()}"
+
 @Composable
 fun CreateProfile(chatModel: ChatModel, close: () -> Unit) {
   val scope = rememberCoroutineScope()
@@ -64,7 +82,7 @@ fun CreateProfile(chatModel: ChatModel, close: () -> Unit) {
   val keyboardState by getKeyboardState()
   var savedKeyboardState by remember { mutableStateOf(keyboardState) }
   val bottomSheetModalState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
-  val displayName = rememberSaveable { mutableStateOf("") }
+  val displayName = rememberSaveable { mutableStateOf(randomCyberNoirName()) }
   val shortDescr = rememberSaveable { mutableStateOf("") }
   val chosenImage = rememberSaveable { mutableStateOf<URI?>(null) }
   val profileImage = rememberSaveable { mutableStateOf<String?>(null) }
@@ -241,7 +259,7 @@ private fun CreateFirstProfileMobile(chatModel: ChatModel, close: () -> Unit) {
       close = { onboardingBackAction(chatModel, close) },
       endButtons = { MigrateButton(refocusTrigger) }
     ) {
-      val displayName = rememberSaveable { mutableStateOf("") }
+      val displayName = rememberSaveable { mutableStateOf(randomCyberNoirName()) }
       val keyboardState by getKeyboardState()
       val imageHeightModifier = if (keyboardState == KeyboardState.Opened) {
         Modifier.heightIn(max = 100.dp)
@@ -313,7 +331,7 @@ private fun CreateFirstProfileMobile(chatModel: ChatModel, close: () -> Unit) {
 private fun CreateFirstProfileDesktop(chatModel: ChatModel, close: () -> Unit) {
   val focusRequester = remember { FocusRequester() }
   val refocusTrigger = remember { mutableStateOf(0) }
-  val displayName = rememberSaveable { mutableStateOf("") }
+  val displayName = rememberSaveable { mutableStateOf(randomCyberNoirName()) }
   CompositionLocalProvider(LocalAppBarHandler provides rememberAppBarHandler()) {
     ModalView(
       close = { onboardingBackAction(chatModel, close) },
