@@ -73,8 +73,9 @@ fun SettingsView(chatModel: ChatModel, setPerformLA: (Boolean) -> Unit, close: (
   }
 }
 
+// Cyber Noir: "contact support" routes to Ember (our own bot, auto-accepts) instead of the SimpleX team.
 val simplexTeamUri =
-  "simplex:/a#lrdvu2d8A1GumSmoKb2krQmtKhWXq-tyGpHuM7aMwsw?h=smp6.simplex.im"
+  "simplex:/contact#/?v=6-8&smp=smp%3A%2F%2Fu2dS9sG8nMNURyZwqASV4yROM28Er0luVTx5X1CsMrU%3D%40smp4.simplex.im%2F64ZMT_C4h2qC6R03eKPZDf5UD2Y6h_k7%23%2F%3Fv%3D1-4%26dh%3DMCowBQYDK2VuAyEAebbVYbwm9A3XLNowWk_ZheSoUXBMvFX2vwqPCrAB8F4%253D%26q%3Dc%26srv%3Do5vmywmrnaxalvz6wi3zicyftgio6psuvyniis6gco6bp6ekl4cqj4id.onion"
 
 val simplexNewsUri =
   "simplex:/c#grcfG3ulVI4Sh6ow33qBsmSk7uEy3gRSl2KkJ5ER6tA?h=smp18.simplex.im"

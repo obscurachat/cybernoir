@@ -238,7 +238,7 @@
   <string name="simplex_name_register">Register</string>
   <string name="simplex_name_re_register">Re-register</string>
   <string name="simplex_name_renew">Renew</string>
-  <string name="simplex_name_connect_simplex_team">Connect to SimpleX team</string>
+  <string name="simplex_name_connect_simplex_team">Connect to support</string>
   <string name="simplex_name_unconfirmed">Unconfirmed name</string>
   <string name="simplex_name_unconfirmed_desc">The username %1$s is registered, but not added to profile. If you registered it, please add it to your address or channel profile.</string>
   <string name="channel_temporarily_unavailable">Channel temporarily unavailable</string>
@@ -885,7 +885,7 @@
 
   <!-- help - ChatHelpView.kt -->
   <string name="thank_you_for_installing_simplex">Thank you for installing Cyber Noir!</string>
-  <string name="you_can_connect_to_simplex_chat_founder"><![CDATA[You can <font color="#0088ff">connect to SimpleX Chat developers to ask any questions and to receive updates</font>.]]></string>
+  <string name="you_can_connect_to_simplex_chat_founder"><![CDATA[You can <font color="#0088ff">connect to Cyber Noir support to ask questions and get help</font>.]]></string>
   <string name="to_start_a_new_chat_help_header">To start a new chat</string>
   <string name="chat_help_tap_button">Tap button</string>
   <string name="above_then_preposition_continuation">above, then:</string>
