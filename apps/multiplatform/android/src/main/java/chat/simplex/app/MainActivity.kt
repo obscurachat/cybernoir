@@ -55,6 +55,16 @@ class MainActivity: FragmentActivity() {
     }
     enableEdgeToEdge()
     setContent {
+      // Cyber Noir: apply SCREEN GUARD (FLAG_SECURE) live when the toggle changes, so turning it
+      // on/off in Settings takes effect immediately without restarting the app. onCreate above still
+      // sets the initial state so there is no unprotected frame at launch.
+      androidx.compose.runtime.LaunchedEffect(ChatController.appPrefs.privacyProtectScreen.state.value) {
+        if (ChatController.appPrefs.privacyProtectScreen.state.value) {
+          window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+          window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+      }
       AppScreen()
     }
     SimplexApp.context.schedulePeriodicServiceRestartWorker()
