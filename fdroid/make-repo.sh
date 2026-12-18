@@ -44,6 +44,24 @@ done
 # Generates repo/index-v2.json (+ legacy index), signs it, and refreshes metadata.
 fdroid update --pretty --create-metadata
 
+# Emit repo/latest.json for the in-app updater (points UPDATE_MANIFEST_URL at
+# <repo_url>/latest.json). Derived from the signed index so versionCode is exact.
+REPO_URL="$(sed -n 's/^repo_url:[[:space:]]*"\{0,1\}\([^"]*\)"\{0,1\}.*/\1/p' config.yml | head -1)"
+python3 - "$REPO_URL" <<'PY' || echo "NOTE: could not auto-build latest.json — create repo/latest.json manually."
+import json, sys
+base = sys.argv[1].rstrip("/")
+idx = json.load(open("repo/index-v2.json"))
+vers = idx["packages"]["chat.cybernoir.app"]["versions"]
+newest = max(vers.values(), key=lambda v: v["manifest"]["versionCode"])
+m = newest["manifest"]
+apk = newest["file"]["name"].lstrip("/")
+out = {"versionCode": m["versionCode"], "versionName": m.get("versionName", ""), "url": f"{base}/{apk}", "notes": ""}
+json.dump(out, open("repo/latest.json", "w"), indent=2)
+print("latest.json ->", out)
+PY
+
 echo
 echo "Repo built. Deploy the whole 'repo/' directory to your host at <host>/fdroid/repo"
 echo "Add in F-Droid/Obtainium:  <host>/fdroid/repo"
+echo "In-app updater manifest:   <host>/fdroid/repo/latest.json"
+echo "(set that URL as UPDATE_MANIFEST_URL in CyberNoirUpdater.kt)"
