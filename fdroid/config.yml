@@ -1,0 +1,30 @@
+# Obscura F-Droid repository config (fdroidserver).
+# Identity-neutral: contains NO personal data. All secrets are read from
+# environment variables at build time and are never written here or to git.
+
+# The public URL users will add. Replace with your chosen host, e.g.
+#   https://obscura.example/fdroid/repo          (privacy VPS + Njalla domain)
+#   http://<56-char-onion>.onion/fdroid/repo     (Tor hidden service)
+repo_url: "https://REPLACE-WITH-YOUR-HOST/fdroid/repo"
+
+repo_name: "Obscura"
+repo_description: >-
+  Obscura is a private app repository. Signed release builds of Cyber Noir, a
+  private, account-free secure messenger. Add this repository in F-Droid or
+  Obtainium to receive updates.
+repo_icon: "obscura-repo-icon.png"
+
+# Keep every version available in the main repo (no archive split).
+archive_older: 0
+
+# Repo index signing key. Simplest: reuse your existing Cyber Noir APK
+# keystore (alias CYBERNOI) so there is only one key to look after. Provide
+# all four values via the environment before running ./make-repo.sh:
+#   FDROID_KEYSTORE, FDROID_KEY_ALIAS, FDROID_KEYSTORE_PASS, FDROID_KEY_PASS
+keystore: {env: FDROID_KEYSTORE}
+repo_keyalias: {env: FDROID_KEY_ALIAS}
+keystorepass: {env: FDROID_KEYSTORE_PASS}
+keypass: {env: FDROID_KEY_PASS}
+
+# Only used if fdroid has to generate a brand-new key; kept identity-neutral.
+keydname: "CN=Obscura, O=obscura, C=AE"

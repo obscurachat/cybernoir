@@ -1,0 +1,24 @@
+Categories:
+  - Internet
+  - Security
+License: AGPL-3.0-or-later
+AuthorName: obscura
+SourceCode: https://github.com/obscurachat/cybernoir
+IssueTracker: https://github.com/obscurachat/cybernoir/issues
+Name: Cyber Noir
+Summary: Private, account-free secure messenger
+Description: |-
+  Cyber Noir is a privacy-focused secure messenger. It is an independent UI/UX
+  fork of SimpleX Chat (AGPL-3.0); the messaging protocol and cryptography are
+  upstream SimpleX's and are used unmodified (see NOTICE in the source repo).
+
+  Highlights:
+
+  * No phone number, no username, no account of any kind.
+  * Mandatory passcode at setup, plus a panic code that destroys your real data
+    and opens a believable decoy.
+  * Disappearing messages on by default, deleted on both sides.
+  * Tor routing toggle and screenshot / recent-apps protection.
+  * Reproducible, owner-signed builds — verify with the fingerprint in SECURITY.
+
+AntiFeatures: []
