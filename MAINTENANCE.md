@@ -147,3 +147,8 @@ these are the only files that can conflict. Grouped by reconciliation effort.
   recents), dark/light toggle all work.
 - Launcher + notification icons are the shield; app name is "Cyber Noir".
 - Send/receive a message to confirm the swapped core works.
+
+## Privacy settings on the VPS (2026-12-18)
+- nginx: `access_log off` for `/obscura` and `/obscura/` in `/etc/nginx/snippets/obscura.conf` (backup `/root/obscura.conf.bak-nolog`). Covers the access log and visitors.log. Cloudflare and GitHub still see visitor IPs on their side. Older lines rotate out after 14 days.
+- Ember (CyberNoir Support): every contact has disappearing messages = 1 hour (`/set disappear @name yes 1h`). The bot sets it automatically on `contactConnected` (backup `bot_ember.py.bak-1h`). Bot log no longer records message or reply text, only metadata.
+- Not covered: old journald lines from before the change, rotated until normal journald retention.
