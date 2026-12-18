@@ -32,3 +32,13 @@ Entering the secret code in the disguise screen opens the real app. A wrong code
 - Mimic the system Clock app: tab row (Alarm, Clock, Timer, Stopwatch), Timer tab with number keypad (digits fill HH:MM:SS from the right) and a Start button.
 - Secret code = the digits typed, unlock on Start. Real clock apps accept max 6 digits, so Timer-disguise codes are 6 digits max (calculator allows longer).
 - Wrong code starts a real countdown, as the clock would. Clock and Stopwatch tabs really work so nothing looks dead.
+
+## Inactivity self-destruct (decided 2026-12-18)
+- ON by default, 14 days. User-adjustable in Settings next to App Lock (7 / 14 / 30 days / Off).
+- "Inactive" = no successful unlock or app open for N days (store lastUnlockMs on every successful unlock/open).
+- Checked on app start AND by a periodic background worker (extend MessagesFetcherWorker or add a WorkManager job), so a phone left sitting still wipes.
+- Wipe = the same routine the panic code already uses (real data destroyed), then app starts clean.
+- Warning notification 24h before, generic wording, so a forgotten phone owner can open the app and reset the clock.
+- Clock/disguise unlock counts as an unlock. Wrong codes do not reset the clock.
+- Known limit: a phone that is switched off cannot wipe; it wipes at next start. Clock source = wall clock, so check for backwards clock changes.
+- Onboarding must state the 14-day default clearly.
