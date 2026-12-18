@@ -89,6 +89,10 @@ fun AddGroupLayout(
   val profileImage = rememberSaveable { mutableStateOf<String?>(null) }
   val focusRequester = remember { FocusRequester() }
   val incognito = remember { mutableStateOf(incognitoPref.get()) }
+  // Cyber Noir: "Locked group" preset — new members must be approved by an owner (member
+  // admission review=all), so nobody joins from outside without approval. Groups are never
+  // discoverable regardless; this gates link/invite joins too.
+  val cnLocked = remember { mutableStateOf(false) }
 
     ModalBottomSheetLayout(
       scrimColor = Color.Black.copy(alpha = 0.12F),
@@ -164,7 +168,8 @@ fun AddGroupLayout(
                 fullName = "",
                 shortDescr = null,
                 image = profileImage.value,
-                groupPreferences = GroupPreferences(history = GroupPreference(GroupFeatureEnabled.ON))
+                groupPreferences = GroupPreferences(history = GroupPreference(GroupFeatureEnabled.ON)),
+                memberAdmission = if (cnLocked.value) GroupMemberAdmission(review = MemberCriteria.All) else null
               ))
             },
             textColor = MaterialTheme.colors.primary,
@@ -173,6 +178,22 @@ fun AddGroupLayout(
           )
 
           IncognitoToggle(incognitoPref, incognito) { ModalManager.start.showModal { IncognitoView() } }
+
+          // Cyber Noir: Locked group toggle.
+          Row(
+            Modifier.fillMaxWidth().clickable { cnLocked.value = !cnLocked.value }.padding(horizontal = DEFAULT_PADDING, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Column(Modifier.weight(1f)) {
+              Text("Locked group", fontSize = 16.sp, color = MaterialTheme.colors.onBackground)
+              Text("New members need your approval to join — no public join link", fontSize = 12.sp, color = MaterialTheme.colors.secondary)
+            }
+            Switch(
+              checked = cnLocked.value,
+              onCheckedChange = { cnLocked.value = it },
+              colors = SwitchDefaults.colors(checkedThumbColor = MaterialTheme.colors.primary)
+            )
+          }
 
           SectionTextFooter(
             buildAnnotatedString {

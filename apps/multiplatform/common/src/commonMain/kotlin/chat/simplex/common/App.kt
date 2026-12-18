@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextStyle
 import dev.icerock.moko.resources.ImageResource
 import chat.simplex.common.views.contacts.ContactListNavLinkView
 import chat.simplex.common.views.chatlist.showNewChatSheet
@@ -555,19 +557,49 @@ private fun CyberNoirTabHeader(title: String) {
 
 @Composable
 private fun CyberNoirContactsTab() {
-  val contacts = chatModel.chats.value.filter {
+  val allContacts = chatModel.chats.value.filter {
     val ci = it.chatInfo
     ci is ChatInfo.Direct && ci.contact.contactStatus == ContactStatus.Active && !ci.contact.chatDeleted && !ci.contact.isContactCard
   }
+  // Cyber Noir: search box to look up a contact by name when the list is long.
+  var cnContactQuery by rememberSaveable { mutableStateOf("") }
+  val contacts = if (cnContactQuery.isBlank()) allContacts
+    else allContacts.filter { it.chatInfo.displayName.contains(cnContactQuery.trim(), ignoreCase = true) }
   // Cyber Noir: the connect/add-contact button lives here on the Contacts tab (moved off
   // the Messages floating button) so adding someone is where it makes sense.
   val cnConnectOneHand = remember { mutableStateOf(false) }
   Box(Modifier.fillMaxSize().background(MaterialTheme.colors.background)) {
     Column(Modifier.fillMaxSize()) {
       CyberNoirTabHeader("CONTACTS")
+      if (allContacts.isNotEmpty()) {
+        Box(
+          Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colors.surface)
+            .border(1.dp, MaterialTheme.colors.secondaryVariant, RoundedCornerShape(10.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+          BasicTextField(
+            value = cnContactQuery,
+            onValueChange = { cnContactQuery = it },
+            singleLine = true,
+            textStyle = TextStyle(color = MaterialTheme.colors.onBackground, fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+            cursorBrush = SolidColor(MaterialTheme.colors.primary),
+            decorationBox = { inner ->
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(MR.images.ic_search), null, Modifier.size(16.dp), tint = MaterialTheme.colors.secondary)
+                Spacer(Modifier.width(8.dp))
+                Box(Modifier.weight(1f)) {
+                  if (cnContactQuery.isEmpty()) Text("Search contacts", fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = MaterialTheme.colors.secondary)
+                  inner()
+                }
+              }
+            }
+          )
+        }
+      }
       if (contacts.isEmpty()) {
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-          Text("No contacts yet — tap + to connect", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colors.secondary)
+          Text(if (cnContactQuery.isBlank()) "No contacts yet — tap + to connect" else "No contacts match that name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colors.secondary)
         }
       } else {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
