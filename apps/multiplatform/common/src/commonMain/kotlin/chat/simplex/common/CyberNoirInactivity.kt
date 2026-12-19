@@ -104,3 +104,22 @@ fun CyberNoirInactivityGuard() {
     }
   }
 }
+
+private var veilAutoStarted = false
+
+/**
+ * When the SOCKS proxy points at the local Cyber Noir Veil (127.0.0.1:9050), start Veil once per app launch
+ * so Tor is up without extra taps. Silent when Veil is missing or refuses.
+ */
+@Composable
+fun CyberNoirVeilAutoStart() {
+  LaunchedEffect(Unit) {
+    if (veilAutoStarted) return@LaunchedEffect
+    veilAutoStarted = true
+    delay(2000)
+    val proxy = chatModel.controller.getNetCfg().socksProxy
+    if (proxy != null && proxy.startsWith("127.0.0.1:9050")) {
+      platform.androidStartVeil { }
+    }
+  }
+}
