@@ -42,3 +42,12 @@ Entering the secret code in the disguise screen opens the real app. A wrong code
 - Clock/disguise unlock counts as an unlock. Wrong codes do not reset the clock.
 - Known limit: a phone that is switched off cannot wipe; it wipes at next start. Clock source = wall clock, so check for backwards clock changes.
 - Onboarding must state the 14-day default clearly (the only notice the user gets).
+
+## Status (cn-v1.31.0, implemented)
+- Clock disguise: working Clock UI replaces the passcode screen at the unlock gate; the app code is typed on the Timer tab and Start unlocks. Wrong codes just start a normal countdown (no error). Launcher alias `MainActivity_clock` (label "Clock", own-drawn icon) switches with the toggle in Settings > App Lock.
+- Inactivity self-destruct: ON by default, 14 days (7/14/30/Off), silent wipe of chat database, passcodes and prefs; checked on app open and by a 6-hourly background worker (`InactivityWorker`).
+- Wrong-code lockout: after 5 wrong codes, delays of 30 s doubling up to 15 min; the panic code is never delayed; silent in disguise mode.
+- Panic code stays one-shot (not re-armed after use).
+
+## cn-v1.32.0
+- Settings > Network & servers: "Start Tor (Cyber Noir Veil)". Starts Veil via its `RemoteControlActivity` (startActivityForResult; Veil checks our package name and pinned signing certificate), then offers the SOCKS proxy toggle (127.0.0.1:9050).

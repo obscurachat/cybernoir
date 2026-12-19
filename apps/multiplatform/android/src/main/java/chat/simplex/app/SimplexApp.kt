@@ -232,6 +232,27 @@ class SimplexApp: Application(), LifecycleEventObserver {
       override fun androidExitProcess() {
         kotlin.system.exitProcess(0)
       }
+      override fun androidStartVeil(onResult: (Int) -> Unit) {
+        val act = mainActivity.get()
+        if (act == null) { onResult(3); return }
+        val intent = Intent("chat.cybernoir.veil.action.START_TOR")
+          .setClassName("chat.cybernoir.veil", "org.torproject.android.ui.RemoteControlActivity")
+        try {
+          val holder = arrayOfNulls<androidx.activity.result.ActivityResultLauncher<Intent>>(1)
+          holder[0] = act.activityResultRegistry.register(
+            "veil_start_" + System.nanoTime(),
+            androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+          ) { res ->
+            onResult(if (res.resultCode == Activity.RESULT_OK) 0 else 2)
+            holder[0]?.unregister()
+          }
+          holder[0]!!.launch(intent)
+        } catch (e: android.content.ActivityNotFoundException) {
+          onResult(1)
+        } catch (e: Exception) {
+          onResult(3)
+        }
+      }
 
       override fun androidServiceSafeStop() {
         SimplexService.safeStopService()

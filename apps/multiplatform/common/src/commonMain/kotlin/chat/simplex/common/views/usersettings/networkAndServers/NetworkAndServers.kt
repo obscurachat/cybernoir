@@ -262,6 +262,15 @@ fun ModalData.NetworkAndServersView(closeNetworkAndServers: () -> Unit) {
       if (currentRemoteHost == null) {
         UseSocksProxySwitch(networkUseSocksProxy, toggleSocksProxy)
         SettingsActionItem(painterResource(MR.images.ic_settings), stringResource(MR.strings.network_socks_proxy_settings), { showCustomModal { SocksProxySettings(networkUseSocksProxy.value, appPrefs.networkProxy, onionHosts, sessionMode = appPrefs.networkSessionMode.get(), false, it) } })
+        SettingsActionItem(painterResource(MR.images.ic_cable), "Start Tor (Cyber Noir Veil)", {
+          platform.androidStartVeil { code ->
+            when (code) {
+              0 -> if (!networkUseSocksProxy.value) toggleSocksProxy(true)
+              1 -> AlertManager.shared.showAlertMsg(title = "Cyber Noir Veil not installed", text = "Install Cyber Noir Veil, open it once, then try again.")
+              else -> AlertManager.shared.showAlertMsg(title = "Could not start Veil", text = "Open Cyber Noir Veil once, allow it to run in the background, then try again.")
+            }
+          }
+        })
         SettingsActionItem(painterResource(MR.images.ic_cable), stringResource(MR.strings.network_settings), { ModalManager.start.showCustomModal { AdvancedNetworkSettingsView(showModal, it) } })
       }
     }

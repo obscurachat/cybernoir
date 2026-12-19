@@ -152,3 +152,8 @@ these are the only files that can conflict. Grouped by reconciliation effort.
 - nginx: `access_log off` for `/obscura` and `/obscura/` in `/etc/nginx/snippets/obscura.conf` (backup `/root/obscura.conf.bak-nolog`). Covers the access log and visitors.log. Cloudflare and GitHub still see visitor IPs on their side. Older lines rotate out after 14 days.
 - Ember (CyberNoir Support): every contact has disappearing messages = 1 hour (`/set disappear @name yes 1h`). The bot sets it automatically on `contactConnected` (backup `bot_ember.py.bak-1h`). Bot log no longer records message or reply text, only metadata.
 - Not covered: old journald lines from before the change, rotated until normal journald retention.
+
+## Camouflage and Veil hooks (v1.31.0 / v1.32.0)
+- Prefs: cyberNoirDisguise, cyberNoirInactivityDays (14), cyberNoirLastActiveMs, cyberNoirFailCount, cyberNoirLockoutUntilMs. Files: CyberNoirInactivity.kt, ClockDisguise.kt, LocalAuthView.kt, InactivityWorker.kt, manifest alias MainActivity_clock.
+- Upstream merges: re-check LocalAuthView.kt and AppLock.kt (we changed the unlock flow) and SimplexApp.kt (platform overrides).
+- Veil handoff: SimplexApp.androidStartVeil launches `chat.cybernoir.veil/org.torproject.android.ui.RemoteControlActivity`. Veil pins THIS app's signing cert SHA-256 (5bf9798e...c499). If the Cyber Noir signing key ever changes, update CYBER_NOIR_CERT_SHA256 in the Veil repo too.
