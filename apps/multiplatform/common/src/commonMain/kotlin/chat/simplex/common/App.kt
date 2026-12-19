@@ -409,6 +409,7 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
   val tab = cyberNoirTab
   val cyberNoirDecoyOn = remember { appPrefs.cyberNoirDecoyActive.state }
   CyberNoirApplyDefaults()
+  CyberNoirInactivityGuard()
   Box(Modifier.fillMaxSize()) {
   Column(Modifier.fillMaxSize()) {
     Box(Modifier.weight(1f).fillMaxWidth()) {

@@ -163,6 +163,19 @@
       </intent-filter>
     </activity-alias>
 
+    <activity-alias
+        android:name=".MainActivity_clock"
+        android:exported="true"
+        android:label="Clock"
+        android:icon="@mipmap/icon_clock"
+        android:enabled="false"
+        android:targetActivity=".MainActivity">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+
     <activity android:name=".views.call.CallActivity"
         android:showOnLockScreen="true"
         android:exported="false"

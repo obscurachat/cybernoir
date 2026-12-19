@@ -22,6 +22,7 @@ import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chat.simplex.res.*
+import chat.simplex.common.Inactivity
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.ui.theme.*
@@ -702,6 +703,45 @@ fun SimplexLockView(
           }
         }
       }
+    }
+    if (performLA.value && laMode.value == LAMode.PASSCODE) {
+      SectionDividerSpaced()
+      SectionView("APP DISGUISE") {
+        val disguise = remember { appPrefs.cyberNoirDisguise.state }
+        SettingsActionItemWithContent(null, null, click = {}) {
+          Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Clock disguise", Modifier.weight(1f))
+            Switch(
+              checked = disguise.value == "clock",
+              onCheckedChange = { on ->
+                appPrefs.cyberNoirDisguise.set(if (on) "clock" else null)
+                platform.androidSetDisguise(on)
+                if (on) {
+                  AlertManager.shared.showAlertMsg(
+                    title = "Clock disguise on",
+                    text = "The app now appears as a Clock app. The home screen icon and name change within a few seconds (your launcher may need a moment). To unlock, open the Timer tab, type your passcode digits and press Start. A wrong code simply starts a normal countdown."
+                  )
+                }
+              }
+            )
+          }
+        }
+        SectionTextFooter("Shows a working Clock app in place of the lock screen. Settings > Apps and the app switcher can still show the real name.")
+      }
+    }
+    SectionDividerSpaced()
+    SectionView("INACTIVITY SELF-DESTRUCT") {
+      val inactDays = remember { appPrefs.cyberNoirInactivityDays.state }
+      val inactValues = remember { listOf(7 to "7 days", 14 to "14 days (default)", 30 to "30 days", 0 to "Off") }
+      ExposedDropDownSettingRow(
+        "Wipe after no use for",
+        inactValues,
+        inactDays,
+        icon = null,
+        enabled = remember { mutableStateOf(true) },
+        onSelected = { appPrefs.cyberNoirInactivityDays.set(it); Inactivity.touch() }
+      )
+      SectionTextFooter("If you do not open and unlock the app for this long, all data on this device is wiped silently, with no warning. Wrong passcode attempts do not count as use.")
     }
     if (performLA.value && laMode.value == LAMode.PASSCODE) {
       SectionDividerSpaced()

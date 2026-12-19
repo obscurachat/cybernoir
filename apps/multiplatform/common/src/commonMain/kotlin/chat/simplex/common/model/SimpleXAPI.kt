@@ -174,6 +174,15 @@ class AppPreferences {
   // contacts + conversations instead of an empty profile. Seed persists so the fake account is stable.
   val cyberNoirDecoyActive = mkBoolPreference("cyberNoirDecoyActive", false)
   val cyberNoirDecoySeed = mkStrPreference("cyberNoirDecoySeed", null)
+  // Cyber Noir: inactivity self-destruct (days of no use before everything is wiped; 0 = off, default 14)
+  val cyberNoirInactivityDays = mkIntPreference("cyberNoirInactivityDays", 14)
+  val cyberNoirLastActiveMs = mkLongPreference("cyberNoirLastActiveMs", 0L)
+  val cyberNoirInactivityNoticeShown = mkBoolPreference("cyberNoirInactivityNoticeShown", false)
+  // Cyber Noir: wrong-code lockout (growing delay after repeated wrong unlock codes)
+  val cyberNoirFailCount = mkIntPreference("cyberNoirFailCount", 0)
+  val cyberNoirLockoutUntilMs = mkLongPreference("cyberNoirLockoutUntilMs", 0L)
+  // Cyber Noir: app disguise ("clock" or null). Needs App Lock with passcode.
+  val cyberNoirDisguise = mkStrPreference("cyberNoirDisguise", null)
   val networkShowSubscriptionPercentage = mkBoolPreference(SHARED_PREFS_NETWORK_SHOW_SUBSCRIPTION_PERCENTAGE, false)
   private val _networkProxy = mkStrPreference(SHARED_PREFS_NETWORK_PROXY_HOST_PORT, json.encodeToString(NetworkProxy()))
   val networkProxy: SharedPreference<NetworkProxy> = SharedPreference(

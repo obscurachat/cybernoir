@@ -48,6 +48,8 @@ fun authenticateWithPasscode(
   val password = DatabaseUtils.ksAppPassword.get() ?: return completed(LAResult.Unavailable(generalGetString(MR.strings.la_no_app_password)))
   ModalManager.fullscreen.showPasscodeCustomModal(oneTime) { close ->
     BackHandler {
+      // Cyber Noir: while the Clock disguise is showing, Back must not reveal anything
+      if (ChatController.appPrefs.cyberNoirDisguise.get() == "clock" && chat.simplex.common.AppLock.userAuthorized.value == false) return@BackHandler
       close()
       completed(LAResult.Error(generalGetString(MR.strings.authentication_cancelled)))
     }

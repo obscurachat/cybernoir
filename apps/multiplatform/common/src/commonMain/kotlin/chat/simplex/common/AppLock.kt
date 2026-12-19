@@ -136,6 +136,7 @@ object AppLock {
 
   fun setAuthState() {
     userAuthorized.value = !ChatController.appPrefs.performLA.get()
+    if (userAuthorized.value == true) Inactivity.touch()
   }
 
   fun runAuthenticate() {
@@ -159,8 +160,10 @@ object AppLock {
             oneTime = false,
             completed = { laResult ->
               when (laResult) {
-                LAResult.Success ->
+                LAResult.Success -> {
                   userAuthorized.value = true
+                  Inactivity.touch()
+                }
                 is LAResult.Failed -> { /* Can be called multiple times on every failure */ }
                 is LAResult.Error -> {
                   laFailed.value = true
@@ -249,6 +252,8 @@ object AppLock {
             DatabaseUtils.ksAppPassword.remove()
             selfDestructPref.set(false)
             DatabaseUtils.ksSelfDestructPassword.remove()
+            ChatController.appPrefs.cyberNoirDisguise.set(null)
+            platform.androidSetDisguise(false)
           }
           is LAResult.Failed -> { /* Can be called multiple times on every failure */ }
           is LAResult.Error -> {

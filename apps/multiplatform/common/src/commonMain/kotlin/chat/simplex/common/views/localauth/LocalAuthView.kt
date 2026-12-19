@@ -18,34 +18,70 @@ import kotlinx.coroutines.delay
 fun LocalAuthView(m: ChatModel, authRequest: LocalAuthRequest) {
   val passcode = rememberSaveable { mutableStateOf("") }
   val allowToReact = rememberSaveable { mutableStateOf(true) }
+  val prefs = m.controller.appPrefs
+  // Cyber Noir: the Clock disguise replaces the passcode screen, but only for the unlock gate (not for in-app confirmations)
+  val disguised = remember { prefs.cyberNoirDisguise.get() == "clock" && chat.simplex.common.AppLock.userAuthorized.value == false }
   if (!allowToReact.value) {
     BackHandler {
       // do nothing until submit action finishes to prevent concurrent removing of storage
     }
   }
-  PasscodeView(passcode, authRequest.title ?: stringResource(MR.strings.la_enter_app_passcode), authRequest.reason, stringResource(MR.strings.submit_passcode), buttonsEnabled = allowToReact,
-    submit = {
-      val sdPassword = ksSelfDestructPassword.get()
-      if (sdPassword == passcode.value && authRequest.selfDestruct) {
-        allowToReact.value = false
-        deleteStorageAndRestart(m, sdPassword) { r ->
-          authRequest.completed(r)
-        }
-      } else {
-        val r: LAResult = if (passcode.value == authRequest.password) {
-          if (authRequest.selfDestruct && sdPassword != null && controller.getChatCtrl() == -1L) {
-            initChatControllerOnStart()
-          }
-          LAResult.Success
-        } else {
-          LAResult.Error(generalGetString(MR.strings.incorrect_passcode))
-        }
+
+  // Cyber Noir: growing delay after repeated wrong codes (the panic code is always checked first and never delayed)
+  fun lockoutSecondsLeft(): Long = maxOf(0L, (prefs.cyberNoirLockoutUntilMs.get() - System.currentTimeMillis() + 999) / 1000)
+  fun registerWrongCode() {
+    val n = prefs.cyberNoirFailCount.get() + 1
+    prefs.cyberNoirFailCount.set(n)
+    if (n >= 5) {
+      val waitSec = minOf(900L, 30L shl minOf(n - 5, 5))
+      prefs.cyberNoirLockoutUntilMs.set(System.currentTimeMillis() + waitSec * 1000)
+    }
+  }
+
+  fun attempt(code: String) {
+    val sdPassword = ksSelfDestructPassword.get()
+    if (sdPassword == code && authRequest.selfDestruct) {
+      allowToReact.value = false
+      deleteStorageAndRestart(m, sdPassword) { r ->
         authRequest.completed(r)
       }
-    },
-    cancel = {
-      authRequest.completed(LAResult.Error(generalGetString(MR.strings.authentication_cancelled)))
-    })
+      return
+    }
+    val left = lockoutSecondsLeft()
+    if (left > 0) {
+      if (!disguised) {
+        AlertManager.shared.showAlertMsg(
+          title = "Too many attempts",
+          text = "Try again in $left seconds."
+        )
+      }
+      return
+    }
+    if (code == authRequest.password) {
+      prefs.cyberNoirFailCount.set(0)
+      prefs.cyberNoirLockoutUntilMs.set(0L)
+      if (authRequest.selfDestruct && sdPassword != null && controller.getChatCtrl() == -1L) {
+        initChatControllerOnStart()
+      }
+      authRequest.completed(LAResult.Success)
+    } else {
+      registerWrongCode()
+      // In the disguise a wrong code just behaves like a normal timer: no error, no alert
+      if (!disguised) {
+        authRequest.completed(LAResult.Error(generalGetString(MR.strings.incorrect_passcode)))
+      }
+    }
+  }
+
+  if (disguised) {
+    ClockDisguiseView { code -> attempt(code) }
+  } else {
+    PasscodeView(passcode, authRequest.title ?: stringResource(MR.strings.la_enter_app_passcode), authRequest.reason, stringResource(MR.strings.submit_passcode), buttonsEnabled = allowToReact,
+      submit = { attempt(passcode.value) },
+      cancel = {
+        authRequest.completed(LAResult.Error(generalGetString(MR.strings.authentication_cancelled)))
+      })
+  }
 }
 
 private fun deleteStorageAndRestart(m: ChatModel, password: String, completed: (LAResult) -> Unit) {

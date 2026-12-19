@@ -88,6 +88,7 @@ class SimplexApp: Application(), LifecycleEventObserver {
     } else if (DatabaseUtils.ksAppPassword.get() == null || DatabaseUtils.ksSelfDestructPassword.get() == null) {
       initChatControllerOnStart()
     }
+    InactivityWorker.schedule()
     ProcessLifecycleOwner.get().lifecycle.addObserver(this@SimplexApp)
   }
 
@@ -207,6 +208,29 @@ class SimplexApp: Application(), LifecycleEventObserver {
     platform = object : PlatformInterface {
       override suspend fun androidServiceStart() {
         SimplexService.start()
+      }
+
+      override fun androidSetDisguise(on: Boolean) {
+        val pm = SimplexApp.context.packageManager
+        fun setAlias(name: String, enable: Boolean) {
+          pm.setComponentEnabledSetting(
+            android.content.ComponentName(SimplexApp.context.packageName, "chat.simplex.app.$name"),
+            if (enable) android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED else android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            android.content.pm.PackageManager.DONT_KILL_APP
+          )
+        }
+        // enable the new launcher entry first so the app never disappears from the launcher
+        if (on) {
+          setAlias("MainActivity_clock", true)
+          setAlias("MainActivity_default", false)
+        } else {
+          setAlias("MainActivity_default", true)
+          setAlias("MainActivity_clock", false)
+        }
+      }
+
+      override fun androidExitProcess() {
+        kotlin.system.exitProcess(0)
       }
 
       override fun androidServiceSafeStop() {
