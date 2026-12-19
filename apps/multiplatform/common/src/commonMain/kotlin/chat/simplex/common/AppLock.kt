@@ -137,6 +137,7 @@ object AppLock {
   fun setAuthState() {
     userAuthorized.value = !ChatController.appPrefs.performLA.get()
     if (userAuthorized.value == true) Inactivity.touch()
+    if (userAuthorized.value == false && ChatController.appPrefs.cyberNoirDisguise.get() == "clock") AlertManager.shared.hideAllAlerts()
   }
 
   fun runAuthenticate() {

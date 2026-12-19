@@ -44,7 +44,13 @@ class AlertManager {
   // java.lang.IllegalStateException: Reading a state that was created after the snapshot was taken or in a snapshot that has not yet been applied
   private var alertViews = MutableStateFlow(listOf<(@Composable () -> Unit)>())
 
+  // Cyber Noir: while the Clock disguise is up, no alert may appear (a network error naming SimpleX servers would give the app away)
+  private fun disguiseLocked(): Boolean =
+    chat.simplex.common.AppLock.userAuthorized.value == false &&
+      chat.simplex.common.model.ChatController.appPrefs.cyberNoirDisguise.get() == "clock"
+
   fun showAlert(alert: @Composable () -> Unit) {
+    if (disguiseLocked()) return
     Log.d(TAG, "AlertManager.showAlert")
     alertViews.value += alert
   }
