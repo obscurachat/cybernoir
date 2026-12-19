@@ -31,6 +31,7 @@ interface PlatformInterface {
   fun androidExitProcess() {}
   /** Asks Cyber Noir Veil to start Tor. Result: 0 = started, 1 = Veil not installed, 2 = refused, 3 = error. */
   fun androidStartVeil(onResult: (Int) -> Unit) { onResult(3) }
+  fun androidIsVeilInstalled(): Boolean = false
   fun androidSetStatusAndNavigationBarAppearance(isLightStatusBar: Boolean, isLightNavBar: Boolean, blackNavBar: Boolean = false, themeBackgroundColor: Color = CurrentColors.value.colors.background) {}
   fun androidStartCallActivity(acceptCall: Boolean, remoteHostId: Long? = null, chatId: ChatId? = null) {}
   fun androidPictureInPictureAllowed(): Boolean = true

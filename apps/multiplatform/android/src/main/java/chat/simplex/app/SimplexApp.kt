@@ -232,6 +232,12 @@ class SimplexApp: Application(), LifecycleEventObserver {
       override fun androidExitProcess() {
         kotlin.system.exitProcess(0)
       }
+      override fun androidIsVeilInstalled(): Boolean = try {
+        SimplexApp.context.packageManager.getPackageInfo("chat.cybernoir.veil", 0)
+        true
+      } catch (e: Exception) {
+        false
+      }
       override fun androidStartVeil(onResult: (Int) -> Unit) {
         val act = mainActivity.get()
         if (act == null) { onResult(3); return }

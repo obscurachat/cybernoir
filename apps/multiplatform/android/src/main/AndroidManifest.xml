@@ -29,6 +29,7 @@
 
   <!-- Allows to query app name and icon that can open specific file type -->
   <queries>
+    <package android:name="chat.cybernoir.veil" />
     <intent>
       <action android:name="android.intent.action.VIEW" />
       <data android:mimeType="*/*" />
