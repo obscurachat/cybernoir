@@ -162,11 +162,22 @@ fun CyberNoirVeilAutoStart() {
               offerProxyOff("Cyber Noir Veil is not installed", "The Tor proxy is on, but Veil is not installed, so messages cannot connect. Install Veil, or turn the Tor proxy off.")
             }
           } else {
-            platform.androidStartVeil { }
+            var code = -1
+            platform.androidStartVeil { code = it }
+            delay(2500)
             failures++
-            if (failures >= 3 && !alerted) {
+            if (code == 1 && !alerted) {
               alerted = true
-              offerProxyOff("Tor is not running", "Veil could not start Tor. Open Cyber Noir Veil and press Connect, or turn the Tor proxy off.")
+              offerProxyOff("Veil cannot be started", "Veil is installed but has no remote-start support (code 1). Update Cyber Noir Veil to the newest version, or open it and press Connect.")
+            } else if (code == 2 && !alerted) {
+              alerted = true
+              offerProxyOff("Veil refused to start", "Veil answered but refused the request (code 2). Update Veil to the newest version, or open it and press Connect.")
+            } else if (code == 3 && !alerted) {
+              alerted = true
+              offerProxyOff("Could not open Veil", "Android did not let Cyber Noir open Veil (code 3). Open Cyber Noir Veil and press Connect.")
+            } else if (failures >= 3 && !alerted) {
+              alerted = true
+              offerProxyOff("Tor is not running", "Veil was asked to start Tor but nothing is listening yet. Open Cyber Noir Veil and press Connect, or turn the Tor proxy off.")
             }
           }
         }
