@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Cyber Noir inactivity self-destruct.
- * If the app is not opened/unlocked for N days (default 14) everything is wiped silently.
+ * If the app is not opened/unlocked for N days (default 7) everything is wiped silently.
  * Wrong unlock codes do not count as activity. Wall clock is used; a clock that moved backwards restarts the window.
  */
 object Inactivity {
@@ -83,7 +83,7 @@ object Inactivity {
   }
 }
 
-/** Runs the inactivity check when the app is opened and shows the one-time 14-day notice. */
+/** Runs the inactivity check when the app is opened and shows the one-time 7-day notice. */
 @Composable
 fun CyberNoirInactivityGuard() {
   LaunchedEffect(Unit) {

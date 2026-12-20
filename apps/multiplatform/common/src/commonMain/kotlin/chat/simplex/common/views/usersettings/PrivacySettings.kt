@@ -732,7 +732,7 @@ fun SimplexLockView(
     SectionDividerSpaced()
     SectionView("INACTIVITY SELF-DESTRUCT") {
       val inactDays = remember { appPrefs.cyberNoirInactivityDays.state }
-      val inactValues = remember { listOf(7 to "7 days", 14 to "14 days (default)", 30 to "30 days", 0 to "Off") }
+      val inactValues = remember { listOf(7 to "7 days (default)", 14 to "14 days", 30 to "30 days", 0 to "Off") }
       ExposedDropDownSettingRow(
         "Wipe after no use for",
         inactValues,

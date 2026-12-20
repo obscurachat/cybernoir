@@ -174,8 +174,8 @@ class AppPreferences {
   // contacts + conversations instead of an empty profile. Seed persists so the fake account is stable.
   val cyberNoirDecoyActive = mkBoolPreference("cyberNoirDecoyActive", false)
   val cyberNoirDecoySeed = mkStrPreference("cyberNoirDecoySeed", null)
-  // Cyber Noir: inactivity self-destruct (days of no use before everything is wiped; 0 = off, default 14)
-  val cyberNoirInactivityDays = mkIntPreference("cyberNoirInactivityDays", 14)
+  // Cyber Noir: inactivity self-destruct (days of no use before everything is wiped; 0 = off, default 7)
+  val cyberNoirInactivityDays = mkIntPreference("cyberNoirInactivityDays", 7)
   // Cyber Noir: Tor lock (the Tor proxy cannot be switched off while on) and one-time default message TTL
   val cyberNoirTorLock = mkBoolPreference("cyberNoirTorLock", false)
   val cyberNoirTtlApplied = mkBoolPreference("cyberNoirTtlApplied", false)

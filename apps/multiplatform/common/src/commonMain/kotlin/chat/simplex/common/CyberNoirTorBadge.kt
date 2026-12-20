@@ -81,7 +81,7 @@ private fun showTorInfo(proxyOn: Boolean, portUp: Boolean, locked: Boolean) {
   }
 }
 
-/** New profiles only: delete chat messages after one week by default (existing chats keep their setting). */
+/** New profiles only: delete chat messages after one day by default (existing chats keep their setting). */
 @Composable
 fun CyberNoirDefaultTtl() {
   val userId = chatModel.currentUser.value?.userId
@@ -93,8 +93,8 @@ fun CyberNoirDefaultTtl() {
     if (chatModel.chats.value.isNotEmpty()) return@LaunchedEffect // existing chats: do not change
     try {
       if (chatModel.controller.getChatItemTTL(user.remoteHostId) is ChatItemTTL.None) {
-        chatModel.controller.setChatItemTTL(user.remoteHostId, ChatItemTTL.Week)
-        chatModel.chatItemTTL.value = ChatItemTTL.Week
+        chatModel.controller.setChatItemTTL(user.remoteHostId, ChatItemTTL.Day)
+        chatModel.chatItemTTL.value = ChatItemTTL.Day
       }
     } catch (e: Exception) { }
   }
