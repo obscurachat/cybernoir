@@ -157,3 +157,12 @@ these are the only files that can conflict. Grouped by reconciliation effort.
 - Prefs: cyberNoirDisguise, cyberNoirInactivityDays (14), cyberNoirLastActiveMs, cyberNoirFailCount, cyberNoirLockoutUntilMs. Files: CyberNoirInactivity.kt, ClockDisguise.kt, LocalAuthView.kt, InactivityWorker.kt, manifest alias MainActivity_clock.
 - Upstream merges: re-check LocalAuthView.kt and AppLock.kt (we changed the unlock flow) and SimplexApp.kt (platform overrides).
 - Veil handoff: SimplexApp.androidStartVeil launches `chat.cybernoir.veil/org.torproject.android.ui.RemoteControlActivity`. Veil pins THIS app's signing cert SHA-256 (5bf9798e...c499). If the Cyber Noir signing key ever changes, update CYBER_NOIR_CERT_SHA256 in the Veil repo too.
+
+## Update log 2026-12-20/21 (cn-v1.33.1 to cn-v1.36.4, Veil v0.4.4 to v0.5.2)
+
+- **Version numbers:** since cn-v1.35.0 the CI sets `versionName` from the tag (cn-v1.35.1 -> 1.35.1) and `versionCode` = 500000 + major*10000 + minor*100 + patch. Reason: Obtainium compared the tag with upstream's 7.1.9 and always showed "update". In Obtainium set "Version string extraction RegEx" to `\d+\.\d+\.\d+`.
+- **Clock disguise:** icon is white background, black clock (res/drawable/ic_clock_disguise_*.xml). Alerts are suppressed while the disguise is locked (AlertManager.showAlert guard).
+- **Tor / Veil handoff:** `CyberNoirInactivity.kt` has `CyberNoirVeilAutoStart()` (polls every 4 s; proxy string is ":9050" by default, see `isLocalTorProxy`) and `cyberNoirVeilKickAndReport()` (called from the Tor switch in SettingsView.kt). It shows a pop-up with the result code if Veil does not start Tor. Codes: 0 ok, 1 too old, 2 refused, 3 blocked, -1 no answer.
+- **Why Veil 0.5.2:** on Android 14+ OrbotService cannot be started in the background without VPN/exact-alarm permission (`canStartForegroundServices()`), so the remote start silently did nothing (code 0, port 9050 closed). Veil's RemoteControlActivity now opens OrbotActivity with extra `veil_auto_connect`, ConnectFragment flips the Connect switch and calls `moveTaskToBack` once connected.
+- **Download hosting:** page and APKs at solgroup.uk/obscura and the onion mirror (nginx server on 127.0.0.1:8088, Tor hidden service `/var/lib/tor/hidden_obscura`, access_log off). Terms at /obscura/terms.html. Plan: switch clearnet to a pointer page (onion-only) at the end; config in /etc/nginx/snippets/obscura.conf (backup /root/obscura.conf.bak-*).
+- **Known limits:** GitHub Releases stay public (GitHub sees downloaders); Cloudflare fronts solgroup.uk (not the onion).
