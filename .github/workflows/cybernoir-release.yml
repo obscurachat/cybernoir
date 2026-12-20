@@ -52,8 +52,15 @@ jobs:
       - name: Assemble foss release APK
         working-directory: apps/multiplatform
         run: |
+          # versionName must equal the release number so Obtainium sees installed == latest
+          TAGNAME="${GITHUB_REF_NAME}"
+          VN="${TAGNAME#cn-v}"
+          MAJ=$(echo "$VN" | cut -d. -f1); MIN=$(echo "$VN" | cut -d. -f2); PAT=$(echo "$VN" | cut -d. -f3)
+          VC=$((500000 + MAJ*10000 + MIN*100 + PAT))
+          echo "versionName=$VN versionCode=$VC"
           ./gradlew --no-daemon --console=plain \
             -Psimplex.assets.dir=../../assets \
+            -Pandroid.version_name="$VN" -Pandroid.version_code="$VC" \
             :android:assembleFossRelease
 
       - name: Locate built arm64 APK
