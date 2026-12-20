@@ -176,6 +176,9 @@ class AppPreferences {
   val cyberNoirDecoySeed = mkStrPreference("cyberNoirDecoySeed", null)
   // Cyber Noir: inactivity self-destruct (days of no use before everything is wiped; 0 = off, default 14)
   val cyberNoirInactivityDays = mkIntPreference("cyberNoirInactivityDays", 14)
+  // Cyber Noir: Tor lock (the Tor proxy cannot be switched off while on) and one-time default message TTL
+  val cyberNoirTorLock = mkBoolPreference("cyberNoirTorLock", false)
+  val cyberNoirTtlApplied = mkBoolPreference("cyberNoirTtlApplied", false)
   val cyberNoirLastActiveMs = mkLongPreference("cyberNoirLastActiveMs", 0L)
   val cyberNoirInactivityNoticeShown = mkBoolPreference("cyberNoirInactivityNoticeShown", false)
   // Cyber Noir: wrong-code lockout (growing delay after repeated wrong unlock codes)

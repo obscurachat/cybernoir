@@ -82,8 +82,12 @@ val simplexNewsUri =
   "simplex:/c#grcfG3ulVI4Sh6ow33qBsmSk7uEy3gRSl2KkJ5ER6tA?h=smp18.simplex.im"
 
 // Cyber Noir: toggle TOR (SOCKS proxy) routing, reusing SimpleX's network-config flow.
-private fun cyberNoirToggleTor(enable: Boolean) {
+fun cyberNoirToggleTor(enable: Boolean) {
   val c = chatModel.controller
+  if (!enable && c.appPrefs.cyberNoirTorLock.get()) {
+    AlertManager.shared.showAlertMsg("Tor lock is on", "Tor cannot be switched off while it is locked. Tap the TOR label at the bottom of the screen and choose Unlock Tor first.")
+    return
+  }
   AlertManager.shared.showAlertDialog(
     title = if (enable) generalGetString(MR.strings.confirm_verb) + " · TOR" else "TOR off",
     text = if (enable) "Route all traffic through TOR (SOCKS proxy on this device). Tor/Orbot must be running or you won't be able to connect." else "Connect directly, without TOR.",

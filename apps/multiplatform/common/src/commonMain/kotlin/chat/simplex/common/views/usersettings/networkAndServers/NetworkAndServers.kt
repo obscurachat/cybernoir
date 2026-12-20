@@ -123,6 +123,8 @@ fun ModalData.NetworkAndServersView(closeNetworkAndServers: () -> Unit) {
               }
             }
           )
+        } else if (controller.appPrefs.cyberNoirTorLock.get()) {
+          AlertManager.shared.showAlertMsg("Tor lock is on", "Tor cannot be switched off while it is locked. Tap the TOR label at the bottom of the screen and choose Unlock Tor first.")
         } else {
           AlertManager.shared.showAlertDialog(
             title = generalGetString(MR.strings.network_disable_socks),

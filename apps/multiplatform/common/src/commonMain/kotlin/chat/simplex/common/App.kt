@@ -411,6 +411,7 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
   CyberNoirApplyDefaults()
   CyberNoirInactivityGuard()
   CyberNoirVeilAutoStart()
+  CyberNoirDefaultTtl()
   Box(Modifier.fillMaxSize()) {
   Column(Modifier.fillMaxSize()) {
     Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -436,6 +437,7 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
         }
       }
     }
+    CyberNoirTorBadge()
     CyberNoirBottomBar(tab)
   }
   CyberNoirForceLock()

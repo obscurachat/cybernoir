@@ -177,6 +177,10 @@ fun CyberNoirVeilAutoStart() {
         text = text,
         confirmText = "Turn off Tor proxy",
         onConfirm = {
+          if (appPrefs.cyberNoirTorLock.get()) {
+            AlertManager.shared.showAlertMsg("Tor lock is on", "Unlock Tor first: tap the TOR label at the bottom of the screen.")
+            return@showAlertDialog
+          }
           withBGApi {
             val conf = chatModel.controller.getNetCfg().copy(socksProxy = null)
             chatModel.controller.apiSetNetworkConfig(conf)
