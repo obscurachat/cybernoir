@@ -49,8 +49,28 @@ class AlertManager {
     chat.simplex.common.AppLock.userAuthorized.value == false &&
       chat.simplex.common.model.ChatController.appPrefs.cyberNoirDisguise.get() == "clock"
 
+  private var fakeAlarmUp = false
+
+  // Cyber Noir: under the Clock disguise every alert is shown as a ringing alarm instead (cover story), only the first one while it rings
+  private fun showFakeAlarm() {
+    if (fakeAlarmUp) return
+    fakeAlarmUp = true
+    val cal = java.util.Calendar.getInstance()
+    val time = String.format("%02d:%02d", cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE))
+    val close = { fakeAlarmUp = false; hideAllAlerts() }
+    alertViews.value += @Composable {
+      AlertDialog(
+        onDismissRequest = close,
+        title = { Text(time, fontSize = 40.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+        text = { Text("Alarm", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) },
+        confirmButton = { TextButton(onClick = close) { Text("Dismiss") } },
+        dismissButton = { TextButton(onClick = close) { Text("Snooze") } }
+      )
+    }
+  }
+
   fun showAlert(alert: @Composable () -> Unit) {
-    if (disguiseLocked()) return
+    if (disguiseLocked()) { showFakeAlarm(); return }
     Log.d(TAG, "AlertManager.showAlert")
     alertViews.value += alert
   }
