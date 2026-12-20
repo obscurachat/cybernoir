@@ -112,6 +112,14 @@ private var veilAutoStarted = false
  * When the SOCKS proxy points at the local Cyber Noir Veil (127.0.0.1:9050), start Veil once per app launch
  * so Tor is up without extra taps. Silent when Veil is missing or refuses.
  */
+// SimpleX stores the default proxy as ":9050" (host omitted = localhost), optionally "user:pass@host:port".
+private fun isLocalTorProxy(proxy: String): Boolean {
+  val hp = proxy.substringAfterLast('@')
+  val host = hp.substringBeforeLast(':', "").trim('[', ']', ' ')
+  val port = hp.substringAfterLast(':', "")
+  return port == "9050" && (host.isEmpty() || host == "localhost" || host == "127.0.0.1" || host == "::1")
+}
+
 @Composable
 fun CyberNoirVeilAutoStart() {
   LaunchedEffect(Unit) {
@@ -138,7 +146,7 @@ fun CyberNoirVeilAutoStart() {
     // (127.0.0.1:9050) and nothing is listening, ask Veil to start Tor (retry every 30 s).
     while (true) {
       val proxy = chatModel.controller.getNetCfg().socksProxy
-      if (proxy != null && proxy.startsWith("127.0.0.1:9050")) {
+      if (proxy != null && isLocalTorProxy(proxy)) {
         val up = withContext(kotlinx.coroutines.Dispatchers.IO) {
           try {
             java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", 9050), 500); true }
