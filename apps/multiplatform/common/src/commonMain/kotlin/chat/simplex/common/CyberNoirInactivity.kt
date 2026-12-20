@@ -127,23 +127,32 @@ suspend fun cyberNoirTorPortUp(): Boolean = withContext(kotlinx.coroutines.Dispa
   } catch (e: Exception) { false }
 }
 
-/** Used right after the Tor proxy is switched on: starts Veil and always reports a problem on screen. */
+/** Used right after the Tor proxy is switched on: starts Veil and always reports what happened (diagnostic). */
 suspend fun cyberNoirVeilKickAndReport() {
-  if (!platform.androidIsVeilInstalled()) {
+  val installed = try { platform.androidIsVeilInstalled() } catch (e: Throwable) { false }
+  if (!installed) {
     AlertManager.shared.showAlertMsg("Cyber Noir Veil is not installed", "The Tor proxy is on, but Veil is not installed. Install Veil, or turn the Tor proxy off.")
     return
   }
-  if (cyberNoirTorPortUp()) return
-  val code = withContext(kotlinx.coroutines.Dispatchers.Main) { cyberNoirStartVeil() }
-  if (code != 0) {
-    AlertManager.shared.showAlertMsg("Veil did not start (code $code)", "1 = Veil too old, 2 = Veil refused, 3 = Android blocked it, -1 = no answer. Open Cyber Noir Veil and press Connect.")
+  val before = cyberNoirTorPortUp()
+  var code = -2
+  var err = ""
+  if (!before) {
+    try {
+      code = withContext(kotlinx.coroutines.Dispatchers.Main) { cyberNoirStartVeil() }
+    } catch (e: Throwable) { err = e.toString().take(120) }
+    var t = 0
+    while (t < 12 && !cyberNoirTorPortUp()) { delay(2500); t++ }
+  }
+  val after = cyberNoirTorPortUp()
+  if (before || after) {
+    if (before) AlertManager.shared.showAlertMsg("Tor check", "Something is already listening on port 9050 (Tor is running).")
     return
   }
-  var t = 0
-  while (t < 12 && !cyberNoirTorPortUp()) { delay(2500); t++ }
-  if (!cyberNoirTorPortUp()) {
-    AlertManager.shared.showAlertMsg("Veil accepted but Tor is not listening", "Veil received the start request (code 0) but nothing is listening on port 9050 after 30 s. Open Cyber Noir Veil and check its status.")
-  }
+  AlertManager.shared.showAlertMsg(
+    "Veil did not start Tor",
+    "Veil installed: yes. Port 9050 before: no. Start result: " + (if (err.isNotEmpty()) "error $err" else "code $code") + ". Port 9050 after 30 s: no. (0 ok, 1 too old, 2 refused, 3 blocked, -1 no answer.) Open Cyber Noir Veil and press Connect."
+  )
 }
 
 // SimpleX stores the default proxy as ":9050" (host omitted = localhost), optionally "user:pass@host:port".
