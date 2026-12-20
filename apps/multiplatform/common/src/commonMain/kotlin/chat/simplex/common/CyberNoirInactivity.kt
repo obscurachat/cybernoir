@@ -112,6 +112,40 @@ private var veilAutoStarted = false
  * When the SOCKS proxy points at the local Cyber Noir Veil (127.0.0.1:9050), start Veil once per app launch
  * so Tor is up without extra taps. Silent when Veil is missing or refuses.
  */
+/** Asks Veil to start Tor and returns the result code (0 ok, 1 no remote-start support, 2 refused, 3 launch error, -1 no answer). Call on the main thread. */
+suspend fun cyberNoirStartVeil(): Int {
+  var code = -1
+  platform.androidStartVeil { code = it }
+  var t = 0
+  while (code == -1 && t < 20) { delay(250); t++ }
+  return code
+}
+
+suspend fun cyberNoirTorPortUp(): Boolean = withContext(kotlinx.coroutines.Dispatchers.IO) {
+  try {
+    java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", 9050), 500); true }
+  } catch (e: Exception) { false }
+}
+
+/** Used right after the Tor proxy is switched on: starts Veil and always reports a problem on screen. */
+suspend fun cyberNoirVeilKickAndReport() {
+  if (!platform.androidIsVeilInstalled()) {
+    AlertManager.shared.showAlertMsg("Cyber Noir Veil is not installed", "The Tor proxy is on, but Veil is not installed. Install Veil, or turn the Tor proxy off.")
+    return
+  }
+  if (cyberNoirTorPortUp()) return
+  val code = withContext(kotlinx.coroutines.Dispatchers.Main) { cyberNoirStartVeil() }
+  if (code != 0) {
+    AlertManager.shared.showAlertMsg("Veil did not start (code $code)", "1 = Veil too old, 2 = Veil refused, 3 = Android blocked it, -1 = no answer. Open Cyber Noir Veil and press Connect.")
+    return
+  }
+  var t = 0
+  while (t < 12 && !cyberNoirTorPortUp()) { delay(2500); t++ }
+  if (!cyberNoirTorPortUp()) {
+    AlertManager.shared.showAlertMsg("Veil accepted but Tor is not listening", "Veil received the start request (code 0) but nothing is listening on port 9050 after 30 s. Open Cyber Noir Veil and check its status.")
+  }
+}
+
 // SimpleX stores the default proxy as ":9050" (host omitted = localhost), optionally "user:pass@host:port".
 private fun isLocalTorProxy(proxy: String): Boolean {
   val hp = proxy.substringAfterLast('@')

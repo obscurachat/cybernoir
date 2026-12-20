@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.*
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.*
+import chat.simplex.common.cyberNoirVeilKickAndReport
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.badges.BadgesView
 import chat.simplex.common.views.badges.currentShownBadge
@@ -93,6 +94,7 @@ private fun cyberNoirToggleTor(enable: Boolean) {
         c.apiSetNetworkConfig(conf)
         c.setNetCfg(conf)
         c.appPrefs.networkUseSocksProxy.set(enable)
+        if (enable) cyberNoirVeilKickAndReport()
       }
     }
   )
