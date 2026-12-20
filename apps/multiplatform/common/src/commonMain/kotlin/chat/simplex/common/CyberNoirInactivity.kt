@@ -115,11 +115,11 @@ private var veilAutoStarted = false
 @Composable
 fun CyberNoirVeilAutoStart() {
   LaunchedEffect(Unit) {
-    if (veilAutoStarted) return@LaunchedEffect
     veilAutoStarted = true
     delay(2000)
-    val proxy = chatModel.controller.getNetCfg().socksProxy
-    if (proxy == null || !proxy.startsWith("127.0.0.1:9050")) return@LaunchedEffect
+    var lastTry = 0L
+    var failures = 0
+    var alerted = false
     fun offerProxyOff(title: String, text: String) {
       AlertManager.shared.showAlertDialog(
         title = title,
@@ -134,23 +134,39 @@ fun CyberNoirVeilAutoStart() {
         }
       )
     }
-    if (!platform.androidIsVeilInstalled()) {
-      offerProxyOff("Cyber Noir Veil is not installed", "The Tor proxy is on, but Veil is not installed, so messages cannot connect. Install Veil, or turn the Tor proxy off.")
-      return@LaunchedEffect
-    }
-    platform.androidStartVeil { }
-    var up = false
-    var tries = 0
-    while (!up && tries < 10) {
-      up = withContext(kotlinx.coroutines.Dispatchers.IO) {
-        try {
-          java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", 9050), 500); true }
-        } catch (e: Exception) { false }
+    // Watches the Tor proxy setting continuously: whenever the proxy points at Veil's port
+    // (127.0.0.1:9050) and nothing is listening, ask Veil to start Tor (retry every 30 s).
+    while (true) {
+      val proxy = chatModel.controller.getNetCfg().socksProxy
+      if (proxy != null && proxy.startsWith("127.0.0.1:9050")) {
+        val up = withContext(kotlinx.coroutines.Dispatchers.IO) {
+          try {
+            java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", 9050), 500); true }
+          } catch (e: Exception) { false }
+        }
+        if (up) {
+          failures = 0
+        } else if (System.currentTimeMillis() - lastTry > 30_000) {
+          lastTry = System.currentTimeMillis()
+          if (!platform.androidIsVeilInstalled()) {
+            if (!alerted) {
+              alerted = true
+              offerProxyOff("Cyber Noir Veil is not installed", "The Tor proxy is on, but Veil is not installed, so messages cannot connect. Install Veil, or turn the Tor proxy off.")
+            }
+          } else {
+            platform.androidStartVeil { }
+            failures++
+            if (failures >= 3 && !alerted) {
+              alerted = true
+              offerProxyOff("Tor is not running", "Veil could not start Tor. Open Cyber Noir Veil and press Connect, or turn the Tor proxy off.")
+            }
+          }
+        }
+      } else {
+        failures = 0
+        alerted = false
       }
-      if (!up) { tries++; delay(2500) }
-    }
-    if (!up) {
-      offerProxyOff("Tor is not running", "Veil could not start Tor. Open Cyber Noir Veil and press Connect, or turn the Tor proxy off.")
+      delay(4000)
     }
   }
 }
