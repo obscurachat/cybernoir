@@ -166,3 +166,7 @@ these are the only files that can conflict. Grouped by reconciliation effort.
 - **Why Veil 0.5.2:** on Android 14+ OrbotService cannot be started in the background without VPN/exact-alarm permission (`canStartForegroundServices()`), so the remote start silently did nothing (code 0, port 9050 closed). Veil's RemoteControlActivity now opens OrbotActivity with extra `veil_auto_connect`, ConnectFragment flips the Connect switch and calls `moveTaskToBack` once connected.
 - **Download hosting:** page and APKs at solgroup.uk/obscura and the onion mirror (nginx server on 127.0.0.1:8088, Tor hidden service `/var/lib/tor/hidden_obscura`, access_log off). Terms at /obscura/terms.html. Plan: switch clearnet to a pointer page (onion-only) at the end; config in /etc/nginx/snippets/obscura.conf (backup /root/obscura.conf.bak-*).
 - **Known limits:** GitHub Releases stay public (GitHub sees downloaders); Cloudflare fronts solgroup.uk (not the onion).
+
+## Ember chat purge (2026-12-21)
+- `ember_chat.db` (VPS /root/ember-bot) stored support chats in plain text and the 1 h disappearing timer only covered newer messages. All old items were deleted and `/root/ember-bot/purge_old.sh` now runs every 10 min (`/etc/cron.d/ember-purge`): removes chat_items, chat_item_messages/versions, messages and msg_deliveries older than 60 min (secure_delete on).
+- The database file itself is still unencrypted; chats exist for up to ~70 min. Ember should never be sent secrets.
