@@ -131,6 +131,8 @@ fun SettingsLayout(
     // Cyber Noir: screen guard (FLAG_SECURE) quick toggle — reuses SimpleX's privacyProtectScreen pref,
     // applied live by the observer in MainActivity. Blocks screenshots + hides content in recent apps.
     val cyberNoirScreenGuard = remember { chatModel.controller.appPrefs.privacyProtectScreen.state }
+    CyberNoirQuickSection(stopped)
+    SectionDividerSpaced()
     SectionView("SECURITY") {
       SettingsActionItem(
         painterResource(MR.images.ic_security),
@@ -145,7 +147,10 @@ fun SettingsLayout(
         { chatModel.controller.appPrefs.privacyProtectScreen.set(!cyberNoirScreenGuard.value) },
         textColor = if (cyberNoirScreenGuard.value) MaterialTheme.colors.primary else Color.Unspecified
       )
+      CyberNoirSecurityExtras()
     }
+    SectionDividerSpaced()
+    CyberNoirPrivacySection(stopped)
     SectionDividerSpaced()
 
     // Cyber Noir: quick dark/light toggle (Cyber Noir dark = BLACK theme, light = command-center light)

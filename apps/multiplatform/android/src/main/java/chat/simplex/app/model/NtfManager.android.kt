@@ -101,6 +101,7 @@ object NtfManager {
 
   fun displayNotification(user: UserLike, chatId: String, displayName: String, msgText: String, image: String? = null, actions: List<NotificationAction> = emptyList()) {
     if (!user.showNotifications) return
+    if (chat.simplex.common.model.ChatController.appPrefs.cyberNoirDnd.get()) return // Cyber Noir: Do Not Disturb
     Log.d(TAG, "notifyMessageReceived $chatId")
     val now = Clock.System.now().toEpochMilliseconds()
     val recentNotification = (now - prevNtfTime.getOrDefault(user.userId to chatId, 0) < msgNtfTimeoutMs)

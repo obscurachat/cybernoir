@@ -179,6 +179,7 @@ class AppPreferences {
   // Cyber Noir: Tor lock (the Tor proxy cannot be switched off while on) and one-time default message TTL
   val cyberNoirTorLock = mkBoolPreference("cyberNoirTorLock", false)
   val cyberNoirTtlApplied = mkBoolPreference("cyberNoirTtlApplied", false)
+  val cyberNoirDnd = mkBoolPreference("cyberNoirDnd", false) // Do Not Disturb: no message notifications are shown
   val cyberNoirLastActiveMs = mkLongPreference("cyberNoirLastActiveMs", 0L)
   val cyberNoirInactivityNoticeShown = mkBoolPreference("cyberNoirInactivityNoticeShown", false)
   // Cyber Noir: wrong-code lockout (growing delay after repeated wrong unlock codes)

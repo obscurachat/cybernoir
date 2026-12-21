@@ -494,7 +494,7 @@ private fun showUserGroupsReceiptsAlert(
   )
 }
 
-private val laDelays = listOf(10, 30, 60, 180, 600, 0)
+private val laDelays = listOf(10, 30, 60, 180, 600, 43200, 86400, 604800, 0)
 
 @Composable
 fun SimplexLockView(
@@ -882,6 +882,10 @@ private fun laDelayText(t: Int): String {
   val s = t % 60
   return if (t == 0) {
     generalGetString(MR.strings.la_immediately)
+  } else if (t >= 604800) {
+    "${t / 604800} days"
+  } else if (t >= 3600) {
+    "${t / 3600} hours"
   } else if (m == 0 || s != 0) {
     // there are no options where both minutes and seconds are needed
     generalGetString(MR.strings.la_seconds).format(s)
