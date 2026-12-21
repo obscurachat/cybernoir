@@ -32,7 +32,7 @@ android {
         }
         manifestPlaceholders["app_name"] = "@string/app_name"
         manifestPlaceholders["provider_authorities"] = "chat.cybernoir.app.provider"
-        manifestPlaceholders["extract_native_libs"] = rootProject.extra["compression.level"] as Int != 0
+        manifestPlaceholders["extract_native_libs"] = true // Cyber Noir: compress the 218 MB official core inside the APK
     }
 
     // `google` is distributed via Google Play as an app bundle and includes Play Billing.
@@ -90,7 +90,7 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
-        jniLibs.useLegacyPackaging = rootProject.extra["compression.level"] as Int != 0
+        jniLibs.useLegacyPackaging = true
     }
     android.sourceSets["main"].assets.setSrcDirs(listOf("../common/src/commonMain/resources/assets"))
     val isRelease = gradle.startParameter.taskNames.find { it.lowercase().contains("release") } != null
