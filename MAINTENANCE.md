@@ -9,7 +9,7 @@ file current whenever the customization surface changes.
 
 - **Branch:** `cybernoir` on `github.com/obscurachat/cybernoir`.
 - **Upstream baseline:** commit tagged in the log as `track: SimpleX upstream
-  baseline vX.Y.Z` (currently **v7.1.9**). All customization sits on top of it.
+  baseline vX.Y.Z` (currently **v7.1.10**). All customization sits on top of it.
 - **This fork changes the Kotlin/Compose UI only.** The messaging protocol,
   crypto, and native core are upstream's and are never modified.
 - **Vendored core:** the Haskell core is committed in-tree as
@@ -170,3 +170,8 @@ these are the only files that can conflict. Grouped by reconciliation effort.
 ## Ember chat purge (2026-12-21)
 - `ember_chat.db` (VPS /root/ember-bot) stored support chats in plain text and the 1 h disappearing timer only covered newer messages. All old items were deleted and `/root/ember-bot/purge_old.sh` now runs every 10 min (`/etc/cron.d/ember-purge`): removes chat_items, chat_item_messages/versions, messages and msg_deliveries older than 60 min (secure_delete on).
 - The database file itself is still unencrypted; chats exist for up to ~70 min. Ember should never be sent secrets.
+
+## Update log 2026-12-21: upstream v7.1.10
+- Upstream 7.1.9 -> 7.1.10 changed only the Haskell core (message batching, group delivery) plus version numbers; no Kotlin UI files, so no merge conflicts.
+- CI now downloads the official `simplex-aarch64.apk` for the version in `UPSTREAM_BASELINE` and extracts `libsimplex.so` before building (the vendored file is overwritten). To update SimpleX: edit `UPSTREAM_BASELINE`, check `git diff vOLD vNEW -- apps/multiplatform` for Kotlin changes, tag a new cn-v release.
+- Shipped as cn-v1.39.0 (first build on the official core download; 1.38.4 is the last known-good build on the vendored 7.1.9 core).

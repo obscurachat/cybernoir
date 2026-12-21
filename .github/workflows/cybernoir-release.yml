@@ -42,6 +42,15 @@ jobs:
           java-version: ${{ env.JAVA_VER }}
           cache: gradle
 
+      - name: Fetch official SimpleX core for the pinned upstream version
+        run: |
+          UP=$(tr -d '[:space:]' < UPSTREAM_BASELINE)
+          CORE_DIR=apps/multiplatform/common/src/commonMain/cpp/android/libs/arm64-v8a
+          mkdir -p "$CORE_DIR"
+          curl -fsSL -o /tmp/simplex-official.apk "https://github.com/simplex-chat/simplex-chat/releases/download/${UP}/simplex-aarch64.apk"
+          unzip -o -j /tmp/simplex-official.apk 'lib/arm64-v8a/libsimplex.so' -d "$CORE_DIR"
+          echo "Core for ${UP}: $(ls -la "$CORE_DIR/libsimplex.so" | awk '{print $5}') bytes"
+
       - name: Confirm vendored core is present
         run: |
           CORE=apps/multiplatform/common/src/commonMain/cpp/android/libs/arm64-v8a/libsimplex.so
