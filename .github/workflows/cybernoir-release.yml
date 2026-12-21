@@ -62,7 +62,7 @@ jobs:
             -Psimplex.assets.dir=../../assets \
             -Pandroid.version_name="$VN" -Pandroid.version_code="$VC" \
             :android:assembleFossRelease 2>&1 | tee /tmp/build.log; rc=${PIPESTATUS[0]}
-          if [ "$rc" != 0 ]; then grep -E "^e: |error:" /tmp/build.log | head -15 | sed 's/^/::error::/'; fi
+          if [ "$rc" != 0 ]; then (grep -E "^e: |error:|What went wrong" -A3 /tmp/build.log | head -25; tail -25 /tmp/build.log) | grep -v "^--$" | sed 's/^/::error::/'; fi
           exit $rc
 
       - name: Locate built arm64 APK
