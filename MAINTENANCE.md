@@ -175,3 +175,7 @@ these are the only files that can conflict. Grouped by reconciliation effort.
 - Upstream 7.1.9 -> 7.1.10 changed only the Haskell core (message batching, group delivery) plus version numbers; no Kotlin UI files, so no merge conflicts.
 - CI now downloads the official `simplex-aarch64.apk` for the version in `UPSTREAM_BASELINE` and extracts `libsimplex.so` before building (the vendored file is overwritten). To update SimpleX: edit `UPSTREAM_BASELINE`, check `git diff vOLD vNEW -- apps/multiplatform` for Kotlin changes, tag a new cn-v release.
 - Shipped as cn-v1.39.0 (first build on the official core download; 1.38.4 is the last known-good build on the vendored 7.1.9 core).
+
+## Update log 2026-12-21 (evening): Ember over Tor
+- The Ember support bot (`ember-simplex` on the VPS) now starts its SimpleX client with `-x` (SOCKS5 via the VPS Tor on 127.0.0.1:9050; `/root/ember-bot/bot_ember.py`, backup `bot_ember.py.bak-pretor`). Relays see a Tor exit, not the VPS IP. Verified: simplex-chat has only a local websocket and connections to 127.0.0.1:9050.
+- Note: the bot sends support message text to the Groq API from the VPS (third party). Users should not send secrets to support.
