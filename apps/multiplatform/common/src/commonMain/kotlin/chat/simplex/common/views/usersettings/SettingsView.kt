@@ -27,6 +27,9 @@ import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.*
 import chat.simplex.common.cyberNoirVeilKickAndReport
+import chat.simplex.common.CyberNoirQuickSection
+import chat.simplex.common.CyberNoirSecurityExtras
+import chat.simplex.common.CyberNoirPrivacySection
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.badges.BadgesView
 import chat.simplex.common.views.badges.currentShownBadge
