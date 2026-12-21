@@ -9,7 +9,9 @@ import chat.simplex.common.platform.*
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.usersettings.SettingsActionItem
 import chat.simplex.common.views.usersettings.LAMode
-import chat.simplex.res.MR
+import SectionTextFooter
+import SectionView
+import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 
 /** Top-level Settings shortcuts (Cyber Noir): the things people look for most, no digging through sub-menus. */
