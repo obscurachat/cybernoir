@@ -362,7 +362,7 @@ fun UserPicker(
 }
 
 fun userPickerAlpha(): Float {
-  return when (CurrentColors.value.base) {
+  return when (themeNow().base) {
     DefaultTheme.LIGHT -> 0.05f
     DefaultTheme.DARK -> 0.05f
     DefaultTheme.BLACK -> 0.075f

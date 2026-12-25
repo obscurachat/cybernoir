@@ -603,6 +603,15 @@ data class ThemeModeOverride (
   }
 }
 
+// Cyber Noir: CurrentColors is a flow, and reading its value does not tell Compose to draw again when it changes.
+// These helpers read it through a state too, so cards and backgrounds follow a theme switch at once.
+private val themeWatch = mutableStateOf<ThemeManager.ActiveTheme?>(null)
+fun themeNow(): ThemeManager.ActiveTheme {
+  val seen = themeWatch.value
+  val now = CurrentColors.value
+  return if (seen === now) seen else now
+}
+
 // Canvas color for settings/info screens (drawn behind cards by themedBackground)
 // and for the 2dp item divider inside section cards (matches canvas so dividers
 // read as gaps showing the screen behind).
@@ -611,7 +620,7 @@ data class ThemeModeOverride (
 // formula in Section.kt). SIMPLEX: gradient bottom stop (darker), since the
 // canvas itself is a gradient drawn by themedBackgroundBrush.
 fun canvasColorForCurrentTheme(): Color {
-  val theme = CurrentColors.value
+  val theme = themeNow()
   val c = theme.colors
   return when (theme.base) {
     DefaultTheme.LIGHT -> c.background.mixWith(c.onBackground, 0.94f)
@@ -624,12 +633,12 @@ fun canvasColorForCurrentTheme(): Color {
 // off-white canvas). DARK/BLACK/SIMPLEX: founder's mixWith formula (lifts cards
 // above palette bg using onBackground tint).
 fun sectionCardColor(): Color {
-  val theme = CurrentColors.value
+  val theme = themeNow()
   return if (theme.base == DefaultTheme.LIGHT) Color.White
   else theme.colors.background.mixWith(theme.colors.onBackground, 0.95f)
 }
 
-fun Modifier.themedBackground(baseTheme: DefaultTheme = CurrentColors.value.base, bgLayerSize: MutableState<IntSize>?, bgLayer: GraphicsLayer?, overrideColor: Color? = null): Modifier {
+fun Modifier.themedBackground(baseTheme: DefaultTheme = themeNow().base, bgLayerSize: MutableState<IntSize>?, bgLayer: GraphicsLayer?, overrideColor: Color? = null): Modifier {
   return drawBehind {
     copyBackgroundToAppBar(bgLayerSize, bgLayer) {
       if (overrideColor != null) {
@@ -637,7 +646,7 @@ fun Modifier.themedBackground(baseTheme: DefaultTheme = CurrentColors.value.base
       } else if (baseTheme == DefaultTheme.SIMPLEX) {
         drawRect(brush = themedBackgroundBrush())
       } else {
-        drawRect(CurrentColors.value.colors.background)
+        drawRect(themeNow().colors.background)
       }
     }
   }
@@ -645,8 +654,8 @@ fun Modifier.themedBackground(baseTheme: DefaultTheme = CurrentColors.value.base
 
 fun themedBackgroundBrush(): Brush = Brush.linearGradient(
   listOf(
-    CurrentColors.value.colors.background.darker(0.4f),
-    CurrentColors.value.colors.background.lighter(0.4f)
+    themeNow().colors.background.darker(0.4f),
+    themeNow().colors.background.lighter(0.4f)
   ),
   Offset(0f, Float.POSITIVE_INFINITY),
   Offset(Float.POSITIVE_INFINITY, 0f)
@@ -827,6 +836,7 @@ fun SimpleXTheme(darkTheme: Boolean? = null, content: @Composable () -> Unit) {
       }
   }
   val theme by CurrentColors.collectAsState()
+  SideEffect { themeWatch.value = theme }
   LaunchedEffect(Unit) {
     // snapshotFlow vs LaunchedEffect reduce number of recomposes when user is changed or it's themes
     snapshotFlow { chatModel.currentUser.value?.uiThemes }

@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.unit.*
 import chat.simplex.common.platform.appPlatform
 import chat.simplex.common.platform.drawBarsBlurred
-import chat.simplex.common.ui.theme.CurrentColors
+import chat.simplex.common.ui.theme.themeNow
 
 fun Modifier.blurredBackgroundModifier(
   keyboardInset: WindowInsets,
@@ -65,13 +65,13 @@ private fun Modifier.androidBlurredModifier(
     }
   }
   .drawBehind {
-    drawRect(CurrentColors.value.colors.background)
+    drawRect(themeNow().colors.background)
     if (onTop) {
       clipRect {
         if (backgroundGraphicsLayer.size != IntSize.Zero) {
           drawLayer(backgroundGraphicsLayer)
         } else {
-          drawRect(CurrentColors.value.colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
+          drawRect(themeNow().colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
         }
         drawLayer(graphicsLayer)
       }
@@ -79,7 +79,7 @@ private fun Modifier.androidBlurredModifier(
       if (backgroundGraphicsLayer.size != IntSize.Zero) {
         drawLayer(backgroundGraphicsLayer)
       } else {
-        drawRect(CurrentColors.value.colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
+        drawRect(themeNow().colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
       }
       drawLayer(graphicsLayer)
     }
@@ -114,13 +114,13 @@ private fun Modifier.desktopBlurredModifier(
     // filter it does not follow the content on its own: the bar is redrawn when the container reports the copy moved.
     handler.contentVersion.value
     drawBarsBlurred(blurRadius.value.dp.toPx(), barWidth, barHeight) {
-      drawRect(CurrentColors.value.colors.background, size = Size(barWidth, barHeight))
+      drawRect(themeNow().colors.background, size = Size(barWidth, barHeight))
       if (onTop) {
         clipRect(0f, 0f, barWidth, barHeight) {
           if (backgroundGraphicsLayer.size != IntSize.Zero) {
             drawLayer(backgroundGraphicsLayer)
           } else {
-            drawRect(CurrentColors.value.colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
+            drawRect(themeNow().colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
           }
           drawLayer(graphicsLayer)
         }
@@ -135,7 +135,7 @@ private fun Modifier.desktopBlurredModifier(
           if (backgroundGraphicsLayer.size != IntSize.Zero) {
             drawLayer(backgroundGraphicsLayer)
           } else {
-            drawRect(CurrentColors.value.colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
+            drawRect(themeNow().colors.background, size = Size(graphicsLayer.size.width.toFloat(), graphicsLayer.size.height.toFloat()))
           }
           drawLayer(graphicsLayer)
         }
