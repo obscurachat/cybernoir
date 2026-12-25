@@ -115,6 +115,10 @@ these are the only files that can conflict. Grouped by reconciliation effort.
 | `common/.../ui/theme/Color.kt` | Palette color values. |
 | `common/.../views/chatlist/ChatListView.kt` | Tab-aware one-hand gating, "CYBER NOIR" wordmark, security strip, disabled upstream "Support SimpleX" pitch. |
 | `common/.../views/usersettings/SettingsView.kt` | SECURITY section (TOR toggle, SCREEN GUARD/FLAG_SECURE toggle), APPEARANCE (dark/light), `cyberNoirToggleTor`. |
+| `common/.../CyberNoirSetup.kt`, `CyberNoirAvatars.kt` | Our setup: Welcome, Name, PIN + panic PIN, Picture + conditions. Replaces upstream onboarding on Android (hooked in `App.kt`). |
+| `common/.../CyberNoirAccounts.kt` | "Switch account" pop-up and the empty Contacts page with three ways to add someone. |
+| `common/.../CyberNoirQuickSettings.kt` | Our groups on the Settings page (profile card, security, privacy). |
+| `common/.../views/onboarding/ChooseServerOperators.kt` | `acceptConditionsAndFinish` for the last setup step. |
 | `common/.../model/SimpleXAPI.kt` | Cyber Noir prefs: `cyberNoirDefaultsApplied`, `cyberNoirLockForced`, `cyberNoirDecoyActive`, `cyberNoirDecoySeed`. |
 | `common/.../views/chat/ChatView.kt` | `topPaddingToContent` fix (search bar clipping under the tab header). |
 | `common/.../views/chat/item/ChatItemView.kt` | Sharp message bubbles (`msgRectMaxRadius`). |

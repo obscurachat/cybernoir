@@ -1,5 +1,6 @@
 package chat.simplex.common.views.usersettings
 
+import LocalCardScreen
 import SectionBottomSpacer
 import itemHPadding
 import SectionItemView
@@ -28,7 +29,8 @@ import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.*
 import chat.simplex.common.cyberNoirVeilKickAndReport
 import chat.simplex.common.CyberNoirQuickSection
-import chat.simplex.common.CyberNoirSecurityExtras
+import chat.simplex.common.CyberNoirSecuritySection
+import chat.simplex.common.CyberNoirProfileCard
 import chat.simplex.common.CyberNoirPrivacySection
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.badges.BadgesView
@@ -126,70 +128,52 @@ fun SettingsLayout(
     hideKeyboard(view)
   }
   val notificationsMode = remember { chatModel.controller.appPrefs.notificationsMode.state }
-  ColumnWithScrollBar {
+  val uriHandler = LocalUriHandler.current
+  // Cyber Noir: one page in clear groups (see CyberNoirQuickSettings.kt for our own parts)
+  CompositionLocalProvider(LocalCardScreen provides true) {
+  ColumnWithScrollBar(Modifier.background(canvasColorForCurrentTheme())) {
     AppBarTitle(stringResource(MR.strings.your_settings))
-
-    // Cyber Noir: TOR routing quick toggle
-    val cyberNoirSocksOn = remember { chatModel.controller.appPrefs.networkUseSocksProxy.state }
-    // Cyber Noir: screen guard (FLAG_SECURE) quick toggle — reuses SimpleX's privacyProtectScreen pref,
-    // applied live by the observer in MainActivity. Blocks screenshots + hides content in recent apps.
-    val cyberNoirScreenGuard = remember { chatModel.controller.appPrefs.privacyProtectScreen.state }
+    CyberNoirProfileCard(stopped, edit = showCustomModal { m, close -> UserProfileView(m, close) })
+    SectionDividerSpaced()
     CyberNoirQuickSection(stopped)
     SectionDividerSpaced()
-    SectionView("SECURITY") {
-      SettingsActionItem(
-        painterResource(MR.images.ic_security),
-        "TOR  ·  " + (if (cyberNoirSocksOn.value) "ON" else "OFF"),
-        { cyberNoirToggleTor(!cyberNoirSocksOn.value) },
-        textColor = if (cyberNoirSocksOn.value) MaterialTheme.colors.primary else Color.Unspecified,
-        disabled = stopped
-      )
-      SettingsActionItem(
-        painterResource(MR.images.ic_lock),
-        "SCREEN GUARD  ·  " + (if (cyberNoirScreenGuard.value) "ON" else "OFF"),
-        { chatModel.controller.appPrefs.privacyProtectScreen.set(!cyberNoirScreenGuard.value) },
-        textColor = if (cyberNoirScreenGuard.value) MaterialTheme.colors.primary else Color.Unspecified
-      )
-      CyberNoirSecurityExtras()
-    }
+    CyberNoirSecuritySection(openLockSettings = showSettingsModal { SimplexLockView(it, appPrefs.laMode, setPerformLA) })
     SectionDividerSpaced()
-    CyberNoirPrivacySection(stopped)
+    CyberNoirPrivacySection(
+      stopped,
+      openPermissions = showCustomModal { m, close -> m.currentUser.value?.let { PreferencesView(m, it, close) } },
+      openMore = showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }
+    )
     SectionDividerSpaced()
 
-    // Cyber Noir: quick dark/light toggle (Cyber Noir dark = BLACK theme, light = command-center light)
     val cyberNoirDark = isInDarkTheme()
-    SectionView("APPEARANCE") {
-      SettingsActionItem(
-        painterResource(MR.images.ic_light_mode),
-        "DARK MODE  ·  " + (if (cyberNoirDark) "ON" else "OFF"),
-        { ThemeManager.applyTheme(if (cyberNoirDark) DefaultTheme.LIGHT.themeName else DefaultTheme.BLACK.themeName) },
-        textColor = if (cyberNoirDark) MaterialTheme.colors.primary else Color.Unspecified,
-        disabled = stopped
-      )
-    }
-    SectionDividerSpaced()
-
-    SectionView {
-      SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.appearance_settings), showSettingsModal { AppearanceView(it) })
-      SettingsActionItem(painterResource(MR.images.ic_lock), stringResource(MR.strings.your_privacy), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, disabled = stopped)
-      SettingsActionItem(painterResource(MR.images.ic_help), stringResource(MR.strings.help_and_support), showSettingsModal { HelpAndSupportView(it, showModal, showCustomModal) })
-      DatabaseItem(encrypted, passphraseSaved, showSettingsModal { DatabaseView() }, stopped)
-      SettingsActionItem(painterResource(MR.images.ic_ios_share), stringResource(MR.strings.migrate_from_device_to_another_device), { withAuth(generalGetString(MR.strings.auth_open_migration_to_another_device), generalGetString(MR.strings.auth_log_in_using_credential)) { ModalManager.fullscreen.showCustomModal { close -> MigrateFromDeviceView(close) } } }, disabled = stopped)
-    }
-    SectionDividerSpaced()
-
-
-    SectionView(stringResource(MR.strings.advanced_settings)) {
-      SettingsActionItem(painterResource(MR.images.ic_wifi_tethering), stringResource(MR.strings.network_and_servers), showCustomModal { _, close -> NetworkAndServersView(close) }, disabled = stopped)
+    SectionView("App settings") {
+      PreferenceToggleWithIcon("Dark mode", painterResource(MR.images.ic_light_mode), checked = cyberNoirDark) { dark ->
+        ThemeManager.applyTheme(if (dark) DefaultTheme.BLACK.themeName else DefaultTheme.LIGHT.themeName)
+      }
+      SettingsActionItem(painterResource(MR.images.ic_palette), "Theme, colors and language", showSettingsModal { AppearanceView(it) })
       if (appPlatform == AppPlatform.ANDROID) {
-        SettingsActionItem(painterResource(if (notificationsMode.value == NotificationsMode.OFF) MR.images.ic_bolt_off else MR.images.ic_bolt), stringResource(MR.strings.notifications), showSettingsModal { NotificationsSettingsView(it) }, disabled = stopped)
+        SettingsActionItem(painterResource(if (notificationsMode.value == NotificationsMode.OFF) MR.images.ic_notifications_off else MR.images.ic_notifications), stringResource(MR.strings.notifications), showSettingsModal { NotificationsSettingsView(it) }, disabled = stopped)
       }
       SettingsActionItem(painterResource(MR.images.ic_videocam), stringResource(MR.strings.settings_audio_video_calls), showSettingsModal { CallSettingsView(it, showModal) }, disabled = stopped)
+    }
+    SectionDividerSpaced()
+
+    SectionView("Backup and network") {
+      DatabaseItem(encrypted, passphraseSaved, showSettingsModal { DatabaseView() }, stopped)
+      SettingsActionItem(painterResource(MR.images.ic_ios_share), stringResource(MR.strings.migrate_from_device_to_another_device), { withAuth(generalGetString(MR.strings.auth_open_migration_to_another_device), generalGetString(MR.strings.auth_log_in_using_credential)) { ModalManager.fullscreen.showCustomModal { close -> MigrateFromDeviceView(close) } } }, disabled = stopped)
+      SettingsActionItem(painterResource(MR.images.ic_wifi_tethering), stringResource(MR.strings.network_and_servers), showCustomModal { _, close -> NetworkAndServersView(close) }, disabled = stopped)
       AppShutdownItem()
+    }
+    SectionDividerSpaced()
+
+    SectionView("Help") {
+      SettingsActionItem(painterResource(MR.images.ic_chat), "Chat with support", { uriHandler.openVerifiedSimplexUri(simplexTeamUri) }, disabled = stopped)
+      SettingsActionItem(painterResource(MR.images.ic_help), stringResource(MR.strings.help_and_support), showSettingsModal { HelpAndSupportView(it, showModal, showCustomModal) })
       AppVersionItem(showVersion, versionInfo)
     }
-
     SectionBottomSpacer()
+  }
   }
 }
 
@@ -225,9 +209,7 @@ fun HelpAndSupportView(
       if (!platform.androidIsPlayStoreBuild) {
         ContributeItem(uriHandler)
       }
-      if (appPlatform.isAndroid) {
-        RateAppItem(uriHandler)
-      }
+      // Cyber Noir: no "rate the app", that link opened the SimpleX page on Google Play
       StarOnGithubItem(uriHandler)
     }
     SectionBottomSpacer()

@@ -324,6 +324,9 @@ private fun AcceptConditionsButton(
   )
 }
 
+/** Cyber Noir: called by the last setup step, where the same conditions are shown and linked. */
+internal fun acceptConditionsAndFinish(operatorIds: Set<Long>) = acceptConditions(operatorIds)
+
 private fun completeOnboarding() {
   appPrefs.onboardingStage.set(OnboardingStage.OnboardingComplete)
 }

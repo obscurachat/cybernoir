@@ -198,14 +198,15 @@ fun MainScreen() {
           ) { state ->
             when (state) {
               OnboardingStage.OnboardingComplete -> {}
-              OnboardingStage.Step1_SimpleXInfo -> SimpleXInfo(chatModel, onboarding = true)
-              OnboardingStage.Step2_CreateProfile -> CreateFirstProfile(chatModel) {}
+              // Cyber Noir: Welcome, then Name / PIN / Picture (CyberNoirSetup.kt)
+              OnboardingStage.Step1_SimpleXInfo -> CyberNoirWelcomeView(chatModel)
+              OnboardingStage.Step2_CreateProfile -> CyberNoirSetupView(chatModel, naming = true)
               OnboardingStage.LinkAMobile -> LinkAMobile()
               OnboardingStage.Step2_5_SetupDatabasePassphrase -> SetupDatabasePassphrase(chatModel)
               OnboardingStage.Step3_ChooseServerOperators,
               OnboardingStage.Step3_CreateSimpleXAddress,
-              OnboardingStage.Step4_SetNotificationsMode -> YourNetworkView(chatModel)
-              OnboardingStage.Step4_NetworkCommitments -> OnboardingConditionsView(chatModel)
+              OnboardingStage.Step4_SetNotificationsMode,
+              OnboardingStage.Step4_NetworkCommitments -> CyberNoirSetupView(chatModel, naming = false)
             }
           }
         }
@@ -402,7 +403,7 @@ fun StartPartOfScreen(userPickerState: MutableStateFlow<AnimatedViewState>) {
 // ===== Cyber Noir: bottom-tab shell (Messages / Contacts / Calls / Settings) =====
 enum class CyberNoirTab { MESSAGES, CONTACTS, CALLS, SETTINGS }
 
-private val cyberNoirTab = mutableStateOf(CyberNoirTab.MESSAGES)
+internal val cyberNoirTab = mutableStateOf(CyberNoirTab.MESSAGES)
 
 @Composable
 fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stopped: Boolean) {
@@ -440,6 +441,7 @@ fun CyberNoirTabShell(userPickerState: MutableStateFlow<AnimatedViewState>, stop
     CyberNoirTorBadge()
     CyberNoirBottomBar(tab)
   }
+  CyberNoirAccountSwitcher()
   CyberNoirForceLock()
   }
 }
@@ -601,9 +603,11 @@ private fun CyberNoirContactsTab() {
           )
         }
       }
-      if (contacts.isEmpty()) {
+      if (allContacts.isEmpty()) {
+        CyberNoirFirstContact(Modifier.weight(1f))
+      } else if (contacts.isEmpty()) {
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-          Text(if (cnContactQuery.isBlank()) "No contacts yet — tap + to connect" else "No contacts match that name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colors.secondary)
+          Text("No contacts match that name", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = MaterialTheme.colors.secondary)
         }
       } else {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -614,7 +618,7 @@ private fun CyberNoirContactsTab() {
         }
       }
     }
-    FloatingActionButton(
+    if (allContacts.isNotEmpty()) FloatingActionButton(
       onClick = { showNewChatSheet(cnConnectOneHand) },
       modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp).size(52.dp),
       backgroundColor = MaterialTheme.colors.primary,
