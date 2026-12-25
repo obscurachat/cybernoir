@@ -1,6 +1,11 @@
 package chat.simplex.common
 
+import SectionItemView
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.*
@@ -106,12 +111,9 @@ fun CyberNoirInactivityGuard() {
   }
 }
 
-private var veilAutoStarted = false
+/** True once the person was asked about Tor in this app launch, so the question never comes back by itself. */
+private var torAsked = false
 
-/**
- * When the SOCKS proxy points at the local Cyber Noir Veil (127.0.0.1:9050), start Veil once per app launch
- * so Tor is up without extra taps. Silent when Veil is missing or refuses.
- */
 /** Asks Veil to start Tor and returns the result code (0 ok, 1 no remote-start support, 2 refused, 3 launch error, -1 no answer). Call on the main thread. */
 suspend fun cyberNoirStartVeil(): Int {
   var code = -1
@@ -129,6 +131,7 @@ suspend fun cyberNoirTorPortUp(): Boolean = withContext(kotlinx.coroutines.Dispa
 
 /** Used right after the Tor proxy is switched on: starts Veil and always reports what happened (diagnostic). */
 suspend fun cyberNoirVeilKickAndReport() {
+  torAsked = true
   val installed = try { platform.androidIsVeilInstalled() } catch (e: Throwable) { false }
   if (!installed) {
     AlertManager.shared.showAlertMsg("Cyber Noir Veil is not installed", "The Tor proxy is on, but Veil is not installed. Install Veil, or turn the Tor proxy off.")
@@ -151,7 +154,7 @@ suspend fun cyberNoirVeilKickAndReport() {
   }
   AlertManager.shared.showAlertMsg(
     "Veil did not start Tor",
-    "Veil installed: yes. Port 9050 before: no. Start result: " + (if (err.isNotEmpty()) "error $err" else "code $code") + ". Port 9050 after 30 s: no. (0 ok, 1 too old, 2 refused, 3 blocked, -1 no answer.) Open Cyber Noir Veil and press Connect."
+    "Open Cyber Noir Veil once, answer its questions and press Connect. Then come back here. (" + (if (err.isNotEmpty()) "error $err" else "code $code") + ")"
   )
 }
 
@@ -163,76 +166,56 @@ private fun isLocalTorProxy(proxy: String): Boolean {
   return port == "9050" && (host.isEmpty() || host == "localhost" || host == "127.0.0.1" || host == "::1")
 }
 
+private fun cyberNoirTurnTorOff() {
+  if (appPrefs.cyberNoirTorLock.get()) {
+    AlertManager.shared.showAlertMsg("Tor lock is on", "Unlock Tor first: tap the TOR label at the bottom of the screen.")
+    return
+  }
+  withBGApi {
+    val conf = chatModel.controller.getNetCfg().copy(socksProxy = null)
+    chatModel.controller.apiSetNetworkConfig(conf)
+    chatModel.controller.setNetCfg(conf)
+  }
+}
+
+/** The one question about Tor. Veil only opens when the person taps the button. */
+internal fun cyberNoirAskTor() {
+  torAsked = true
+  val installed = try { platform.androidIsVeilInstalled() } catch (e: Throwable) { false }
+  AlertManager.shared.showAlertDialogButtonsColumn(
+    title = "Tor is on but not connected",
+    text = if (installed) "Messages wait until Tor is connected. Open Cyber Noir Veil to connect, or turn Tor off to connect directly. Without Tor, message servers can see your IP address."
+      else "Messages wait until Tor is connected, but Cyber Noir Veil is not installed. Install Veil, or turn Tor off to connect directly. Without Tor, message servers can see your IP address.",
+    buttons = {
+      Column {
+        if (installed) SectionItemView({
+          AlertManager.shared.hideAlert()
+          withBGApi { cyberNoirVeilKickAndReport() }
+        }) { Text("Open Veil", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary) }
+        SectionItemView({
+          AlertManager.shared.hideAlert()
+          cyberNoirTurnTorOff()
+        }) { Text("Turn Tor off", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary) }
+        SectionItemView({ AlertManager.shared.hideAlert() }) { Text("Later", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.secondary) }
+      }
+    }
+  )
+}
+
+/**
+ * Tor is on but nothing answers on Veil's port: ask once per app launch. Never opens Veil by itself:
+ * the old version did that every 30 seconds, which threw people out of the app when Veil was not set up yet.
+ */
 @Composable
 fun CyberNoirVeilAutoStart() {
   LaunchedEffect(Unit) {
-    veilAutoStarted = true
-    delay(2000)
-    var lastTry = 0L
-    var failures = 0
-    var alerted = false
-    fun offerProxyOff(title: String, text: String) {
-      AlertManager.shared.showAlertDialog(
-        title = title,
-        text = text,
-        confirmText = "Turn off Tor proxy",
-        onConfirm = {
-          if (appPrefs.cyberNoirTorLock.get()) {
-            AlertManager.shared.showAlertMsg("Tor lock is on", "Unlock Tor first: tap the TOR label at the bottom of the screen.")
-            return@showAlertDialog
-          }
-          withBGApi {
-            val conf = chatModel.controller.getNetCfg().copy(socksProxy = null)
-            chatModel.controller.apiSetNetworkConfig(conf)
-            chatModel.controller.setNetCfg(conf)
-          }
-        }
-      )
-    }
-    // Watches the Tor proxy setting continuously: whenever the proxy points at Veil's port
-    // (127.0.0.1:9050) and nothing is listening, ask Veil to start Tor (retry every 30 s).
-    while (true) {
-      val proxy = chatModel.controller.getNetCfg().socksProxy
-      if (proxy != null && isLocalTorProxy(proxy)) {
-        val up = withContext(kotlinx.coroutines.Dispatchers.IO) {
-          try {
-            java.net.Socket().use { it.connect(java.net.InetSocketAddress("127.0.0.1", 9050), 500); true }
-          } catch (e: Exception) { false }
-        }
-        if (up) {
-          failures = 0
-        } else if (System.currentTimeMillis() - lastTry > 30_000) {
-          lastTry = System.currentTimeMillis()
-          if (!platform.androidIsVeilInstalled()) {
-            if (!alerted) {
-              alerted = true
-              offerProxyOff("Cyber Noir Veil is not installed", "The Tor proxy is on, but Veil is not installed, so messages cannot connect. Install Veil, or turn the Tor proxy off.")
-            }
-          } else {
-            var code = -1
-            platform.androidStartVeil { code = it }
-            delay(2500)
-            failures++
-            if (code == 1 && !alerted) {
-              alerted = true
-              offerProxyOff("Veil cannot be started", "Veil is installed but has no remote-start support (code 1). Update Cyber Noir Veil to the newest version, or open it and press Connect.")
-            } else if (code == 2 && !alerted) {
-              alerted = true
-              offerProxyOff("Veil refused to start", "Veil answered but refused the request (code 2). Update Veil to the newest version, or open it and press Connect.")
-            } else if (code == 3 && !alerted) {
-              alerted = true
-              offerProxyOff("Could not open Veil", "Android did not let Cyber Noir open Veil (code 3). Open Cyber Noir Veil and press Connect.")
-            } else if (failures >= 3 && !alerted) {
-              alerted = true
-              offerProxyOff("Tor is not running", "Veil was asked to start Tor but nothing is listening yet. Open Cyber Noir Veil and press Connect, or turn the Tor proxy off.")
-            }
-          }
-        }
-      } else {
-        failures = 0
-        alerted = false
-      }
+    var misses = 0
+    while (!torAsked) {
       delay(4000)
+      val proxy = chatModel.controller.getNetCfg().socksProxy
+      val ready = AppLock.userAuthorized.value == true && chatModel.chatRunning.value == true
+      if (!ready || proxy == null || !isLocalTorProxy(proxy) || cyberNoirTorPortUp()) misses = 0
+      else if (++misses >= 3 && !torAsked) cyberNoirAskTor()
     }
   }
 }

@@ -39,7 +39,7 @@ fun CyberNoirTorBadge() {
   when {
     !proxyOn.value -> { label = "TOR OFF"; color = Color(0xFF8A9199) }
     portUp -> { label = "TOR ON"; color = Color(0xFF3DDBC4) }
-    else -> { label = "TOR STARTING"; color = Color(0xFFE0A030) }
+    else -> { label = "TOR NOT CONNECTED"; color = Color(0xFFE0A030) }
   }
   Row(
     Modifier
@@ -66,12 +66,7 @@ private fun showTorInfo(proxyOn: Boolean, portUp: Boolean, locked: Boolean) {
       confirmText = if (locked) "Unlock Tor" else "Lock Tor on",
       onConfirm = { appPrefs.cyberNoirTorLock.set(!locked) }
     )
-    proxyOn -> AlertManager.shared.showAlertDialog(
-      title = "Tor is starting",
-      text = "The Tor proxy is on but Tor is not connected yet, so messages wait until it is. Cyber Noir Veil runs Tor. Tap Start to open Veil and connect.",
-      confirmText = "Start Tor",
-      onConfirm = { withBGApi { cyberNoirVeilKickAndReport() } }
-    )
+    proxyOn -> cyberNoirAskTor()
     else -> AlertManager.shared.showAlertDialog(
       title = "Tor is off",
       text = "Message servers can see your IP address. Turn Tor on for more privacy: your IP address is hidden from the servers. This needs Cyber Noir Veil.",

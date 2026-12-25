@@ -343,6 +343,30 @@ private fun removeUser(m: ChatModel, user: User, users: List<User>, delSMPQueues
   }
 }
 
+/** Cyber Noir: delete button in the "Switch account" pop-up. Asks for the PIN, then one clear question. */
+fun cyberNoirDeleteAccount(m: ChatModel, user: User) {
+  doWithAuth("Delete account", "Log in with your PIN") {
+    val others = m.users.any { it.user.userId != user.userId && !it.user.hidden }
+    AlertManager.shared.showAlertDialogButtonsColumn(
+      title = "Delete this account?",
+      text = buildAnnotatedString {
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(user.displayName) }
+        append("\n\nAll its chats, contacts and groups are erased from this phone, and its contacts can't reach it anymore. You can't undo this.")
+        if (!others) append("\n\nThis is your only account. After this you start again with a new one.")
+      },
+      buttons = {
+        Column {
+          SectionItemView({
+            AlertManager.shared.hideAlert()
+            removeUser(m, user, m.users.map { it.user }, true, "")
+          }) { Text("Delete", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red) }
+          SectionItemView({ AlertManager.shared.hideAlert() }) { Text("Cancel", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary) }
+        }
+      }
+    )
+  }
+}
+
 private suspend fun doRemoveUser(m: ChatModel, user: User, users: List<User>, delSMPQueues: Boolean, viewPwd: String?) {
   try {
     when {

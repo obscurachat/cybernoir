@@ -183,3 +183,8 @@ these are the only files that can conflict. Grouped by reconciliation effort.
 ## Update log 2026-12-21 (evening): Ember over Tor
 - The Ember support bot (`ember-simplex` on the VPS) now starts its SimpleX client with `-x` (SOCKS5 via the VPS Tor on 127.0.0.1:9050; `/root/ember-bot/bot_ember.py`, backup `bot_ember.py.bak-pretor`). Relays see a Tor exit, not the VPS IP. Verified: simplex-chat has only a local websocket and connections to 127.0.0.1:9050.
 - Note: the bot sends support message text to the Groq API from the VPS (third party). Users should not send secrets to support.
+
+## 1.40.1 (25 December 2026)
+- **No more automatic jump to Veil.** Until 1.40.0, `CyberNoirVeilAutoStart()` opened Veil every 30 seconds while Tor was on and port 9050 was closed. On a phone where Veil was not set up yet this went on forever. Now `cyberNoirAskTor()` asks once per app launch (Open Veil / Turn Tor off / Later) and Veil only opens after a tap. Messages still wait while Tor is on but not connected; nothing silently falls back to a direct connection. This replaces the "Tor / Veil handoff" text above.
+- The label at the bottom says TOR NOT CONNECTED instead of TOR STARTING.
+- **Delete an account:** bin icon in the Switch account pop-up (`cyberNoirDeleteAccount` in UserProfilesView.kt): PIN, one question, then SimpleX's own delete including the queues on the servers.

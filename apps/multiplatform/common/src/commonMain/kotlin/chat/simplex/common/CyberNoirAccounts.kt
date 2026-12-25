@@ -24,6 +24,7 @@ import chat.simplex.common.views.CreateProfile
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.newchat.NewChatOption
 import chat.simplex.common.views.newchat.NewChatView
+import chat.simplex.common.views.usersettings.cyberNoirDeleteAccount
 import chat.simplex.res.*
 import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.compose.painterResource
@@ -56,7 +57,8 @@ fun CyberNoirAccountSwitcher() {
               leading = { ProfileImage(46.dp, user.image) },
               title = user.displayName,
               detail = if (user.activeUser) "In use now" else if (info.unreadCount > 0) "${info.unreadCount} unread" else null,
-              trailing = if (user.activeUser) MR.images.ic_check_circle_filled else null
+              trailing = if (user.activeUser) MR.images.ic_check_circle_filled else null,
+              onDelete = { close(); cyberNoirDeleteAccount(chatModel, user) }
             ) {
               close()
               if (!user.activeUser) withBGApi { chatModel.controller.changeActiveUser(user.remoteHostId, user.userId, null) }
@@ -84,7 +86,7 @@ fun CyberNoirAccountSwitcher() {
 }
 
 @Composable
-private fun CnAccountRow(leading: @Composable () -> Unit, title: String, detail: String?, trailing: ImageResource?, onClick: () -> Unit) {
+private fun CnAccountRow(leading: @Composable () -> Unit, title: String, detail: String?, trailing: ImageResource?, onDelete: (() -> Unit)? = null, onClick: () -> Unit) {
   Row(
     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(sectionCardColor()).clickable(onClick = onClick).padding(12.dp),
     verticalAlignment = Alignment.CenterVertically
@@ -96,6 +98,7 @@ private fun CnAccountRow(leading: @Composable () -> Unit, title: String, detail:
       if (detail != null) Text(detail, fontSize = 13.sp, color = MaterialTheme.colors.secondary)
     }
     if (trailing != null) Icon(painterResource(trailing), null, tint = MaterialTheme.colors.primary)
+    if (onDelete != null) IconButton(onClick = onDelete) { Icon(painterResource(MR.images.ic_delete), "Delete account $title", Modifier.size(22.dp), tint = MaterialTheme.colors.secondary) }
   }
 }
 
